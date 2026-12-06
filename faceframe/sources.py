@@ -89,7 +89,7 @@ def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None,
         if p.exists() and p.stat().st_size > 0: return p.stat().st_size
         for attempt in range(4):
             try:
-                out = gdown.download(id=f.id, output=str(p), quiet=True)
+                out = gdown.download(id=f.id, output=str(p), quiet=True, resume=True)   # resume: a dropped 800 MB video continues, not restarts
                 if out and p.exists(): return p.stat().st_size
                 raise RuntimeError("gdown returned nothing (quota or permission)")
             except Exception as e:
