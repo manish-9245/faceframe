@@ -8,7 +8,7 @@ jobs:
         python: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: "${{ matrix.python }}", cache: pip }
       # The tests need no models, so skip the heavy insightface/onnxruntime install.
       - run: pip install -e . --no-deps && pip install numpy scikit-learn httpx gdown pillow psutil pytest ruff
