@@ -47,7 +47,7 @@ Yes, for galleries built from a Google Drive folder. Choose "Link to Drive" next
 
 ## Is there a Mac app?
 
-Yes. [Download faceframe-macos-arm64.dmg](https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg) for Apple Silicon Macs (macOS 12 or later), drag it to Applications, and open it. It runs in its own window and includes everything it needs.
+Yes. [Download faceframe-macos-arm64.dmg](https://faceframe.buildwithmanish.com/download/mac) for Apple Silicon Macs (macOS 12 or later), drag it to Applications, and open it. It runs in its own window and includes everything it needs.
 
 ## macOS says faceframe is from an unidentified developer. Is that safe?
 
