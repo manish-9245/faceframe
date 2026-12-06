@@ -1,6 +1,6 @@
 """faceframe server. Run: .venv/bin/uvicorn faceframe.server:app --port 8000
 Jobs (onboarding), live telemetry (SSE), logs, system stats, and the gallery APIs (media, zips, selfie match, export)."""
-import asyncio, io, json, os, re, shutil, signal, subprocess, sys, threading, time, uuid, zipfile
+import asyncio, io, json, os, re, shutil, subprocess, sys, threading, time, uuid, zipfile
 from collections import defaultdict, deque
 from pathlib import Path
 import numpy as np, psutil
@@ -78,7 +78,8 @@ async def create_job(req: Request):
            **({"limit": int(body["limit"])} if body.get("limit") else {})}
     (d / "job.json").write_text(json.dumps(job))
     out = open(d / "runner.log", "w")
-    p = subprocess.Popen([sys.executable, "-m", "faceframe.pipeline", str(d)], cwd=HOME, env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)}, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+    cmd = [sys.executable, "--run-pipeline", str(d)] if getattr(sys, "frozen", False) else [sys.executable, "-m", "faceframe.pipeline", str(d)]
+    p = subprocess.Popen(cmd, cwd=HOME, env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)}, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
     job["pid"] = p.pid; (d / "job.json").write_text(json.dumps(job))
     return job
 
@@ -134,8 +135,10 @@ async def stream(jid: str, after: int = 0):
 def cancel(jid: str):
     d = job_dir(jid); j = read_job(d)
     if j["status"] == "running":
-        try: os.killpg(os.getpgid(j["pid"]), signal.SIGTERM)
-        except ProcessLookupError: pass
+        try:   # the job and its worker pool: kill the whole process tree (works on macOS, Linux and Windows)
+            root = psutil.Process(j["pid"])
+            for c in root.children(recursive=True) + [root]: c.terminate()
+        except psutil.NoSuchProcess: pass
         j.update(status="cancelled", finished=time.time()); (d / "job.json").write_text(json.dumps(j))
     return j
 
@@ -328,6 +331,10 @@ async def match(jid: str, file: UploadFile = File(...)):
 # ---- native folder picker (app runs locally, so the server can show Finder's dialog) ----
 @app.post("/api/pick")
 def pick():
+    if sys.platform == "win32":
+        ps = "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; if ($d.ShowDialog() -eq 'OK') { $d.SelectedPath }"
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=300)
+        return {"path": r.stdout.strip() or None}
     r = subprocess.run(["osascript", "-e", 'POSIX path of (choose folder with prompt "Choose a folder of photos and videos")'], capture_output=True, text=True, timeout=300)
     if r.returncode: return {"path": None}   # cancelled
     return {"path": r.stdout.strip().rstrip("/") or "/"}

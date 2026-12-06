@@ -1,0 +1,51 @@
+name: Release apps
+# Push a tag like v0.2.0 to build the macOS .dmg and Windows installer and attach them to a GitHub release.
+# Run manually (Actions tab) to build them as downloadable artifacts without releasing.
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, name: macOS (Apple Silicon) }
+          - { os: macos-13, name: macOS (Intel) }
+          - { os: windows-latest, name: Windows }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install . pyinstaller
+      - run: pyinstaller packaging/faceframe.spec --noconfirm --distpath dist --workpath build/pyi
+      - name: Smoke test the packaged app
+        shell: bash
+        run: |
+          EXE=dist/faceframe/faceframe; [ -d dist/faceframe.app ] && EXE=dist/faceframe.app/Contents/MacOS/faceframe
+          FACEFRAME_HOME="$RUNNER_TEMP/fh" "$EXE" --no-open --port 8123 & PID=$!
+          for i in $(seq 1 30); do curl -sf localhost:8123/api/jobs && break; sleep 2; done
+          curl -sf localhost:8123/ >/dev/null; kill $PID || true
+      - name: Make dmg
+        if: runner.os == 'macOS'
+        run: packaging/make_dmg.sh
+      - name: Make Windows installer
+        if: runner.os == 'Windows'
+        env: { FACEFRAME_VERSION: "${{ github.ref_name }}" }
+        run: iscc packaging\faceframe.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faceframe-${{ matrix.os }}
+          path: |
+            dist/*.dmg
+            dist/*-setup.exe
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            dist/*.dmg
+            dist/*-setup.exe

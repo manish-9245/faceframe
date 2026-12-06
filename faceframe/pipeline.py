@@ -195,9 +195,11 @@ def run(job_dir: Path):
         tel.error(f"{type(e).__name__}: {e}", tb=traceback.format_exc())
         set_status(status="failed", finished=time.time(), error=str(e)); tel.emit("job_failed", str(e), level="error"); sys.exit(1)
 
-if __name__ == "__main__":
-    jd = Path(sys.argv[1])
-    if "--recluster" in sys.argv:
+def cli(argv):
+    jd = Path(argv[0])
+    if "--recluster" in argv:
         tel = Telemetry(jd); tel.stage_start("cluster"); print(json.dumps(recluster(jd, tel))); tel.stage_end()
     else:
         run(jd)
+
+if __name__ == "__main__": cli(sys.argv[1:])
