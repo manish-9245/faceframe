@@ -30,3 +30,4 @@ section{padding:72px 0}
 .maker p{color:var(--mut);max-width:56ch} .maker .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px} @media(max-width:640px){.maker{grid-template-columns:1fr}}
 .rev{opacity:0;translate:0 18px;transition:opacity .7s var(--ease),translate .7s var(--ease)} .rev.in{opacity:1;translate:0 0}
 @media(prefers-reduced-motion:reduce){.rev{opacity:1;translate:none;transition:none}}
+.hero-pip{position:relative}.hero-pip .bubble{left:auto;right:0;top:-6px;max-width:210px;translate:0 0}.hero-pip .bubble::before{display:none}
