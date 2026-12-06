@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+app = ["pywebview>=5; sys_platform == 'darwin'"]   # native window (used by the packaged Mac app)
 
 [project.urls]
 Homepage = "https://faceframe.buildwithmanish.com"

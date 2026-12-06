@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420" width="660" height="420">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8f3"/><stop offset="1" stop-color="#ffe9dc"/></linearGradient></defs>
+  <rect width="660" height="420" fill="url(#b)"/>
+  <text x="330" y="62" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="26" font-weight="600" fill="#2a1408">Drag faceframe to Applications</text>
+  <text x="330" y="90" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="14" fill="#8a5a42">Then open it. Your photos stay on this Mac.</text>
+  <g fill="none" stroke="#e5582a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M268 220h124"/><path d="M370 198l24 22-24 22"/></g>
+  <text x="330" y="372" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial" font-size="12" fill="#a8806a">First launch: right-click faceframe, choose Open, then Open again (the app is not yet notarized).</text>
+</svg>
