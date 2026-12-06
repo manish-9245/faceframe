@@ -1,0 +1,10 @@
+# Mount your photos read-only at /photos, then use "/photos" as the source in the app.
+services:
+  faceframe:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - faceframe-data:/data
+      - ${PHOTOS:-./photos}:/photos:ro
+volumes:
+  faceframe-data:

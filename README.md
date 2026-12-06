@@ -1,0 +1,98 @@
+<div align="center">
+
+# faceframe
+
+**Point it at a folder or a public Google Drive link. Get a fast, private gallery sorted by face.**
+
+Runs entirely on your machine. No account, no upload, no API key.
+
+[Website](https://faceframe.buildwithmanish.com) · [Quick start](#quick-start) · [How it works](docs/how-it-works.md) · [Deploy a gallery](docs/deploy.md) · [Contributing](CONTRIBUTING.md)
+
+[![CI](https://github.com/manish-9245/faceframe/actions/workflows/ci.yml/badge.svg)](https://github.com/manish-9245/faceframe/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
+
+</div>
+
+[![faceframe demo](landing/demo-poster.jpg)](https://faceframe.buildwithmanish.com/#demo)
+
+Weddings, festivals, reunions, trips: a thousand photos and videos in one folder, and everyone wants only the ones they are in. faceframe finds every face, groups them by person, and gives you a gallery you can browse, download by person, and share as a static website.
+
+## Features
+
+- **Two inputs, zero setup.** A folder on disk (with a native Browse button) or a public Google Drive folder link. No Google API key needed.
+- **Sorted by face, with guardrails.** InsightFace (SCRFD + ArcFace) embeddings, HDBSCAN clustering, and a quality gate, same-frame veto and review queue to stop one person being split into two groups. [Details](docs/how-it-works.md).
+- **Photos and videos.** Videos are sampled frame by frame, and a video appears under every person found in it.
+- **Find me.** Upload a selfie or use the live camera to see every photo you are in.
+- **Download anything.** One file, a selection, one person, or everything, as a streaming zip.
+- **Fix mistakes in the UI.** Rename people and galleries, merge duplicates, mark a group "not a person", undo.
+- **Export a static site.** The whole gallery, or one site per person, as a zip you can host anywhere.
+- **Fast on a laptop.** Runs on the Apple Neural Engine via CoreML (CUDA or CPU elsewhere). About 6 files per second on an M-series Mac.
+- **Telemetry you can read.** Live stages, throughput, ETA, CPU and memory, and structured JSON logs with filtering and export.
+
+## Quick start
+
+You need Python 3.10 or newer and `ffmpeg` (for videos). On macOS: `brew install python ffmpeg`.
+
+**One line**
+
+```bash
+curl -fsSL https://faceframe.buildwithmanish.com/install.sh | bash
+faceframe
+```
+
+**From source**
+
+```bash
+git clone https://github.com/manish-9245/faceframe.git
+cd faceframe
+make run
+```
+
+**Docker (CPU)**
+
+```bash
+PHOTOS=/path/to/your/photos docker compose up --build
+```
+
+Open <http://localhost:8000>, click **Browse** (or paste a path or Drive link), and press **Build gallery**. The first run downloads the face model (about 300 MB) once.
+
+> A Drive folder must be shared as **Anyone with the link**. Files Google refuses to serve publicly are skipped and listed in the logs.
+
+## Where your data goes
+
+Nowhere. Photos, thumbnails, face embeddings and galleries live in `~/.faceframe` (set `FACEFRAME_HOME` to change it). The server binds to `127.0.0.1` only. The only network calls are the one-time model download and, for Drive sources, the download from Google. Face embeddings are biometric data: if you publish a gallery of other people, tell them first. See [SECURITY.md](SECURITY.md).
+
+## Command line
+
+```text
+faceframe [--host 127.0.0.1] [--port 8000] [--no-open]
+```
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `FACEFRAME_HOME` | `~/.faceframe` | Where jobs, logs and settings are stored |
+| `GOOGLE_API_KEY` | none | Optional. Use the Drive API instead of the no-key path |
+
+## Documentation
+
+- [How it works](docs/how-it-works.md): pipeline, clustering and why people don't get split
+- [Deploying a gallery](docs/deploy.md): Cloudflare Pages, Netlify, Vercel, or any static host
+- [HTTP API](docs/api.md): everything the UI calls
+- [Troubleshooting](docs/troubleshooting.md)
+- [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+
+## Limitations
+
+- The static export has no selfie search, and videos show a poster frame (the originals are not bundled).
+- A static export contains resized copies of every photo, so it can be large. Use per-person export to keep sites small.
+- Faces that are tiny, blurred, or turned away may land in **Unsorted**. They can still be found by browsing.
+- Face recognition is not perfect. Review the duplicates panel after a big run.
+
+## Creator
+
+Built by [Manish](https://github.com/manish-9245). If it saved you an afternoon, a star on the repo is the best thank-you.
+
+## License
+
+[MIT](LICENSE)

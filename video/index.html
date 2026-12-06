@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>faceframe demo</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  :root{--bg:#0d0e10;--surface:#14161a;--s2:#1b1e23;--line:#262a31;--line2:#323741;--text:#ecedef;--mut:#8c929c;--faint:#8a909a;--accent:#ee6c3c;--ok:#3fb27f;--warn:#d9a441;
+    --sans:system-ui,-apple-system,"Helvetica Neue",sans-serif;--mono:ui-monospace,Menlo,monospace}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+  #root{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+  .clip{position:absolute;inset:0}
+  .glow{position:absolute;inset:0;background:radial-gradient(900px 600px at 78% 8%,rgba(238,108,60,.16),transparent 60%),radial-gradient(700px 500px at 8% 100%,rgba(91,141,239,.09),transparent 60%)}
+  .mono{font-family:var(--mono)}
+
+  /* title scene */
+  #s1{display:flex;align-items:center;justify-content:center;gap:90px}
+  #s1 .pipbox{width:380px;height:380px;flex:none}
+  #s1 h1{margin:0;font-size:104px;line-height:1.02;letter-spacing:-.045em;font-weight:650;max-width:900px}
+  #s1 h1 em{font-style:italic;color:var(--accent);padding-right:.08em}
+  #s1 .w{display:inline-block}
+  #s1 .sub{margin-top:30px;font-size:30px;color:var(--mut);letter-spacing:-.01em}
+  #s1 .brandline{display:flex;align-items:center;gap:14px;font-size:32px;font-weight:650;letter-spacing:-.02em;margin-bottom:34px;color:var(--text)}
+
+  /* window */
+  #win{display:block}
+  .win{position:absolute;left:140px;top:62px;width:1640px;height:808px;border-radius:20px;background:var(--bg);border:1px solid var(--line2);box-shadow:0 60px 140px -30px rgba(0,0,0,.8);overflow:hidden}
+  .top{height:60px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--line);background:#101215}
+  .dots{display:flex;gap:8px;margin-right:12px} .dots i{width:12px;height:12px;border-radius:50%;background:var(--line2);display:block}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:20px;letter-spacing:-.02em} .brand svg{width:30px;height:30px}
+  .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);font-size:17px;font-weight:500;white-space:nowrap}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0a03;font-weight:600}
+  .btn.sm{height:36px;font-size:15px;padding:0 14px}
+  .badge{font-family:var(--mono);font-size:13px;padding:2px 8px;border-radius:99px;background:rgba(238,108,60,.16);color:var(--accent)}
+  .scr{position:absolute;left:0;right:0;top:60px;bottom:0;padding:34px 44px}
+  .gd{width:18px;height:18px;flex:none}
+
+  /* home */
+  .home{display:grid;grid-template-columns:1.2fr .8fr;gap:52px;height:100%}
+  .home h1{margin:10px 0 0;font-size:62px;line-height:1.03;letter-spacing:-.04em;font-weight:650;max-width:760px} .home h1 em{color:var(--accent);font-style:italic}
+  .home .lede{color:var(--mut);font-size:21px;margin:18px 0 28px;max-width:620px}
+  .form{border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:22px;max-width:760px}
+  .form label{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+  .input{margin-top:9px;height:56px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:19px}
+  .caret{display:inline-block;width:2px;height:24px;background:var(--accent);margin-left:2px}
+  .row{display:flex;gap:12px;margin-top:16px} .row .primary{margin-left:auto}
+  .kind{margin-top:16px;font-size:15px;color:var(--ok);display:flex;align-items:center;gap:8px;height:22px}
+  .list h2{margin:0 0 16px;font-size:22px;letter-spacing:-.02em}
+  .gal{display:grid;grid-template-columns:90px 1fr auto;gap:16px;align-items:center;padding:12px;border-radius:12px;margin-bottom:10px;background:var(--surface);border:1px solid var(--line)}
+  .gal .cv{height:62px;border-radius:8px;background:linear-gradient(135deg,#3b2f5a,#e0833f)} .gal b{font-size:18px} .gal span.m{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+  .done{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(63,178,127,.14);color:var(--ok)}
+
+  /* job */
+  .job{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;grid-template-rows:auto auto 1fr;height:100%}
+  .job .head{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px} .job h1{margin:0;font-size:40px;letter-spacing:-.03em} .job .src{font-family:var(--mono);color:var(--mut);font-size:15px;margin-top:6px}
+  .rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line2);border-radius:14px;background:var(--surface);overflow:hidden}
+  .stage{padding:16px 20px;border-left:1px solid var(--line);position:relative} .stage:first-child{border:0}
+  .stage .n{font-size:15px;color:var(--mut)} .stage .t{font-family:var(--mono);font-size:13px;color:var(--faint);margin-top:4px}
+  .stage .fill{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left}
+  .panel{border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:22px;position:relative}
+  .big{display:flex;align-items:baseline;gap:12px;margin:12px 0 14px} .big .v{font-family:var(--mono);font-size:68px;font-weight:500;letter-spacing:-.03em} .big .of{font-family:var(--mono);color:var(--mut);font-size:20px}
+  .bar{height:10px;border-radius:99px;background:var(--s2);overflow:hidden} .bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;border-radius:99px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px} .kpi b{display:block;font-family:var(--mono);font-size:30px;font-weight:500} .kpi span{font-size:13px;color:var(--mut)}
+  .jpip{position:absolute;right:20px;top:14px;width:110px;height:110px}
+  .logs{grid-column:1/-1;font-family:var(--mono);font-size:14.5px;color:var(--mut);overflow:hidden;padding:16px 20px}
+  .ll{display:grid;grid-template-columns:90px 80px 60px 1fr;gap:10px;padding:3px 0;opacity:0} .ll .s{color:var(--accent)} .ll .m{color:var(--text)}
+  .gauge{margin-bottom:16px} .gauge .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:7px}
+  svg.spark{width:100%;height:70px;margin-top:10px}
+
+  /* gallery */
+  .gtop{display:flex;align-items:center;gap:12px} .gtop h1{margin:0;font-size:34px;letter-spacing:-.03em} .gtop .c{font-family:var(--mono);color:var(--mut);font-size:15px}
+  .people{display:flex;gap:18px;margin:22px 0 18px}
+  .pp{width:96px;text-align:center;flex:none;position:relative} .pp .av{width:84px;height:84px;border-radius:50%;margin:0 auto;overflow:hidden;border:3px solid transparent;transition:none}
+  .pp .nm{font-size:14px;margin-top:8px} .pp .ct{font-family:var(--mono);font-size:12px;color:var(--mut)}
+  .pp.all .av{display:grid;place-items:center;background:var(--s2);color:var(--mut);font-size:30px}
+  .pp .av svg{width:100%;height:100%;display:block}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--surface)} .seg b{padding:8px 16px;font-size:15px;font-weight:500;color:var(--mut)} .seg b.on{background:var(--s2);color:var(--text)}
+  .bar2{display:flex;align-items:center;gap:14px;margin-bottom:16px} .bar2 .shown{font-family:var(--mono);color:var(--mut);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:196px;gap:10px;height:300px;overflow:hidden}
+  .tile{border-radius:10px;overflow:hidden;position:relative;border:2px solid transparent;background:var(--s2)} .tile svg{width:100%;height:100%;display:block}
+  .tile.tall{grid-row:span 2}
+  .overlay{position:absolute;inset:60px 0 0 0;background:rgba(6,7,9,.72);display:flex;align-items:center;justify-content:center}
+  .box{width:1000px;border:1px solid var(--line2);border-radius:16px;background:var(--surface);box-shadow:0 40px 100px -20px #000;overflow:hidden}
+  .box header{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line)} .box header b{font-size:22px} .box header small{display:block;color:var(--mut);font-size:15px}
+  .dup{display:grid;grid-template-columns:1fr 190px 1fr;gap:18px;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line)}
+  .who{display:flex;align-items:center;gap:16px} .strip{display:flex} .strip .f{width:62px;height:62px;border-radius:50%;overflow:hidden;margin-left:-12px;border:3px solid var(--surface)} .strip .f:first-child{margin-left:0} .strip svg{width:100%;height:100%;display:block}
+  .who b{font-size:19px} .who small{display:block;color:var(--mut);font-size:14px}
+  .act{display:flex;flex-direction:column;gap:8px}
+  .toast{position:absolute;left:50%;bottom:34px;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:12px;background:var(--s2);border:1px solid var(--line2);font-size:17px;box-shadow:0 20px 60px -10px #000}
+  .banner{position:absolute;left:0;right:0;top:0}
+  .sites{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:26px}
+  .site{border:1px solid var(--line2);border-radius:14px;background:var(--bg);padding:16px}
+  .site .shot{height:120px;border-radius:9px;background:var(--s2);overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px} .site .shot svg{width:100%;height:100%;display:block;border-radius:5px}
+  .site b{display:block;margin-top:12px;font-size:18px} .site small{color:var(--mut);font-size:14px;font-family:var(--mono)}
+  .cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:50;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+  .ripple{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid var(--accent);z-index:49;opacity:0}
+
+  .cap{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:center;z-index:30}
+  .cap div{position:absolute;padding:13px 26px;border-radius:99px;background:rgba(27,30,35,.92);border:1px solid var(--line2);font-size:26px;letter-spacing:-.015em;opacity:0}
+  .cap div b{color:var(--accent);font-weight:600}
+
+  /* end */
+  #s7{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0}
+  #s7 .pipbox{width:230px;height:230px;margin-bottom:10px}
+  #s7 h2{margin:0;font-size:92px;letter-spacing:-.045em;line-height:1.02;font-weight:650} #s7 h2 em{color:var(--accent);font-style:italic;padding-right:.06em}
+  #s7 .inst{margin-top:44px;display:flex;align-items:center;gap:14px;border:1px solid var(--line2);background:var(--surface);border-radius:14px;padding:20px 28px;font-family:var(--mono);font-size:27px}
+  #s7 .inst .p{color:var(--accent)}
+  #s7 .url{margin-top:30px;font-size:34px;font-weight:600;letter-spacing:-.02em} #s7 .url span{color:var(--accent)}
+  #s7 .by{margin-top:14px;font-size:22px;color:var(--mut);display:flex;align-items:center;gap:10px}
+  .pip{display:block;width:100%;height:100%;overflow:visible}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="42">
+  <div class="glow"></div>
+
+  <!-- 1. title -->
+  <section id="s1" class="clip" data-start="0" data-duration="5.2">
+    <div class="pipbox" id="s1pip"></div>
+    <div>
+      <div class="brandline" id="s1brand">faceframe</div>
+      <h1 id="s1h"><span class="w">Everyone's</span> <span class="w">photos,</span><br><span class="w"><em>sorted</em></span> <span class="w">by</span> <span class="w">who's</span> <span class="w">in</span> <span class="w">them.</span></h1>
+      <div class="sub" id="s1sub">Private. Local. Open source.</div>
+    </div>
+  </section>
+
+  <!-- 2-6. app window -->
+  <section id="win" class="clip" data-start="4.4" data-duration="33.2">
+    <div class="win" id="w">
+      <div class="top"><div class="dots"><i></i><i></i><i></i></div><div class="brand"><span id="brandpip" style="display:block;width:30px;height:30px"></span>faceframe</div><span class="sp"></span><span class="mono" style="color:var(--faint);font-size:14px">localhost:8000</span></div>
+
+      <!-- home -->
+      <div class="scr" id="scrHome"><div class="home">
+        <div>
+          <h1>Drop in a folder. Get a gallery <em>sorted by face.</em></h1>
+          <p class="lede">Paste a folder path or a public Google Drive link. Everything else runs on this Mac.</p>
+          <div class="form">
+            <label>Source</label>
+            <div class="input"><span id="typed"></span><span class="caret" id="caret"></span></div>
+            <div class="row"><span class="btn" id="bBrowse">Browse</span><span class="btn" id="bDrive"><svg class="gd" viewBox="0 0 87.3 78"><path fill="#0066da" d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z"/><path fill="#00ac47" d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 00-1.2 4.5h27.5z"/><path fill="#ea4335" d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z"/><path fill="#00832d" d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z"/><path fill="#2684fc" d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"/><path fill="#ffba00" d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z"/></svg>Drive</span><span class="btn primary" id="bBuild">Build gallery &rarr;</span></div>
+            <div class="kind" id="kind"></div>
+          </div>
+        </div>
+        <div class="list"><h2>Your galleries</h2>
+          <div class="gal"><div class="cv"></div><div><b>Wedding weekend</b><span class="m">2,418 items, 41 people</span></div><span class="done">done</span></div>
+          <div class="gal"><div class="cv" style="background:linear-gradient(135deg,#1f4a5c,#5fb7a1)"></div><div><b>Diwali 2025</b><span class="m">1,206 items, 27 people</span></div><span class="done">done</span></div>
+        </div>
+      </div></div>
+
+      <!-- job -->
+      <div class="scr" id="scrJob"><div class="job">
+        <div class="head"><div><h1>family-trip-2026</h1><div class="src">/Volumes/Photos/family-trip-2026</div></div></div>
+        <div class="rail" id="rail"></div>
+        <div class="panel"><div class="jpip" id="jpip"></div>
+          <div style="font-size:15px;color:var(--mut)">Working</div>
+          <div class="big"><span class="v" id="cnt">0</span><span class="of">of 1,132 files</span></div>
+          <div class="bar"><i id="pb"></i></div>
+          <div class="kpis"><div class="kpi"><b id="k1">0.0</b><span>files per second</span></div><div class="kpi"><b id="k2">-</b><span>time remaining</span></div><div class="kpi"><b id="k3">0</b><span>faces found</span></div><div class="kpi"><b>0</b><span>failed files</span></div></div>
+          <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><path id="spk" d="M0,60 L20,40 L40,30 L60,22 L80,26 L100,18 L120,24 L140,16 L160,20 L180,14 L200,18 L220,12 L240,16 L260,12 L280,14 L300,12" fill="none" stroke="#ee6c3c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        </div>
+        <div class="panel"><div style="font-size:15px;color:var(--mut);margin-bottom:16px">This Mac</div>
+          <div class="gauge"><div class="lab"><span>CPU</span><span class="mono" id="gcv">0%</span></div><div class="bar"><i id="gc"></i></div></div>
+          <div class="gauge"><div class="lab"><span>Neural Engine</span><span class="mono">active</span></div><div class="bar"><i id="gn" style="background:var(--ok)"></i></div></div>
+          <div class="gauge"><div class="lab"><span>Memory</span><span class="mono">6.8 / 17.2 GB</span></div><div class="bar"><i id="gm" style="background:var(--warn)"></i></div></div>
+        </div>
+        <div class="panel logs" id="logs"></div>
+      </div></div>
+
+      <!-- gallery -->
+      <div class="scr" id="scrGal" data-layout-ignore>
+        <div class="gtop"><h1>family-trip-2026</h1><span class="c">1,132 items</span><span class="sp"></span>
+          <span class="btn sm" id="bDup">Possible duplicates <b class="badge">2</b></span><span class="btn sm">Find me</span><span class="btn sm">Select</span><span class="btn sm" id="bExp">Export per person</span></div>
+        <div class="people" id="people"></div>
+        <div class="bar2"><div class="seg"><b class="on">All</b><b>Photos</b><b>Videos</b></div><span class="shown" id="shown">1,132 shown</span></div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <!-- duplicates modal -->
+      <div class="overlay" id="ovDup"><div class="box">
+        <header><span id="dpip" style="width:46px;height:46px;display:block"></span><div><b>Possible duplicates</b><small>Same person? Merge them, or tell me they are different.</small></div></header>
+        <div class="dup" id="dup1"><div class="who"><div class="strip" id="st1"></div><div><b>Person 7</b><small>9 items</small></div></div>
+          <div class="act"><span class="btn primary sm" id="bSame" style="justify-content:center">Same person</span><span class="btn sm" style="justify-content:center">Different</span><small style="text-align:center;color:var(--mut)">Likely the same</small></div>
+          <div class="who"><div class="strip" id="st2"></div><div><b>Person 3</b><small>225 items</small></div></div></div>
+        <div class="dup" id="dup2" style="border:0"><div class="who"><div class="strip" id="st3"></div><div><b>Person 8</b><small>13 items</small></div></div>
+          <div class="act"><span class="btn primary sm" style="justify-content:center">Same person</span><span class="btn sm" style="justify-content:center">Different</span><small style="text-align:center;color:var(--mut)">Could be the same</small></div>
+          <div class="who"><div class="strip" id="st4"></div><div><b>Person 5</b><small>182 items</small></div></div></div>
+      </div></div>
+      <div class="toast" id="toast"><span>Merged Person 7 into Person 3</span><span class="btn sm">Undo</span></div>
+
+      <!-- export overlay -->
+      <div class="overlay" id="ovExp"><div class="box" style="width:1240px">
+        <header><span class="badge" style="font-size:15px">zip</span><div><b>One standalone site per person</b><small>Each folder opens anywhere. Host it, or hand it to a friend.</small></div></header>
+        <div class="sites" id="sites"></div>
+      </div></div>
+
+      <div class="ripple" id="rip"></div>
+      <svg class="cursor" id="cur" viewBox="0 0 34 34"><path d="M5 3 L5 27 L11 21 L15 30 L19 28 L15 19 L24 19 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="cap" id="cap">
+      <div id="c1">Paste a folder or a <b>Google Drive</b> link</div>
+      <div id="c2">Faces found in parallel, <b>on your Mac</b></div>
+      <div id="c3">Browse by <b>person</b>, not by date</div>
+      <div id="c4">One click merges <b>look-alikes</b></div>
+      <div id="c5">Export a <b>static site</b> per person</div>
+    </div>
+  </section>
+
+  <!-- 7. end -->
+  <section id="s7" class="clip" data-start="37" data-duration="5">
+    <div class="pipbox" id="s7pip"></div>
+    <h2 id="s7h">Open source. Private. <em>Yours.</em></h2>
+    <div class="inst" id="inst"><span class="p">$</span><span id="insttxt"></span></div>
+    <div class="url" id="url">faceframe.<span>buildwithmanish</span>.com</div>
+    <div class="by" id="by">Made by Manish &middot; github.com/manish-9245/faceframe</div>
+  </section>
+</div>
+
+<script>
+/* ---- seeded helpers (no Math.random: renders must be reproducible) ---- */
+const rng = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(20261206);
+const $ = s => document.querySelector(s);
+const PEOPLE = [
+  { n: "Person 1", c: 395, shirt: "#ee6c3c", skin: "#e8b48f", hair: "#2a1a14" },
+  { n: "Person 2", c: 261, shirt: "#3fb27f", skin: "#c68863", hair: "#17110e" },
+  { n: "Person 3", c: 225, shirt: "#5b8def", skin: "#f0c7a4", hair: "#6a4426" },
+  { n: "Person 4", c: 218, shirt: "#d9a441", skin: "#9a6544", hair: "#0f0b09" },
+  { n: "Person 5", c: 182, shirt: "#c05ad1", skin: "#e2a982", hair: "#3a2418" },
+  { n: "Person 6", c: 167, shirt: "#e5584f", skin: "#b98055", hair: "#1c130e" },
+  { n: "Person 7", c: 9, shirt: "#5b8def", skin: "#f0c7a4", hair: "#4a3020" },
+  { n: "Person 8", c: 13, shirt: "#c05ad1", skin: "#e2a982", hair: "#2a1a14" },
+];
+const SCENES = [["#3b2f5a", "#e0833f"], ["#1f4a5c", "#5fb7a1"], ["#4a2a3a", "#e8a15a"], ["#233a5a", "#7aa7e8"], ["#2d3b2a", "#c9b458"], ["#4a3a2a", "#e07a4f"]];
+function figure(p, x, s, y = 62) {
+  const P = PEOPLE[p], r = 11 * s;
+  return `<g><rect x="${x - 17 * s}" y="${y + 6 * s}" width="${34 * s}" height="${60 * s}" rx="${15 * s}" fill="${P.shirt}"/>
+  <rect x="${x - 4.5 * s}" y="${y - 1 * s}" width="${9 * s}" height="${10 * s}" fill="${P.skin}"/>
+  <circle cx="${x}" cy="${y - 10 * s}" r="${r}" fill="${P.skin}"/>
+  <path d="M${x - r - 1} ${y - 12 * s} a${r + 1} ${r + 1} 0 0 1 ${2 * r + 2} 0 q-${r} -${5 * s} -${2 * r + 2} 0Z" fill="${P.hair}"/>
+  <circle cx="${x - 4 * s}" cy="${y - 9 * s}" r="${1.2 * s}" fill="#1b1b1b"/><circle cx="${x + 4 * s}" cy="${y - 9 * s}" r="${1.2 * s}" fill="#1b1b1b"/>
+  <path d="M${x - 3.4 * s} ${y - 3.5 * s} q${3.4 * s} ${2.6 * s} ${6.8 * s} 0" stroke="#7a3b2c" stroke-width="${1 * s}" fill="none" stroke-linecap="round"/></g>`;
+}
+function tileSVG(ps, sc) {
+  const [a, b] = SCENES[sc % SCENES.length], id = "g" + Math.floor(rng() * 1e9);
+  const xs = ps.length === 1 ? [50] : ps.length === 2 ? [32, 68] : [22, 50, 78];
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+  <rect width="100" height="100" fill="url(#${id})"/><circle cx="${20 + rng() * 60}" cy="${14 + rng() * 14}" r="${8 + rng() * 8}" fill="#fff" opacity=".18"/>
+  <rect y="86" width="100" height="14" fill="#000" opacity=".18"/>${ps.map((p, i) => figure(p, xs[i], ps.length === 1 ? 1.15 : ps.length === 2 ? .95 : .78, ps.length === 1 ? 50 : 56)).join("")}</svg>`;
+}
+const avSVG = p => { const P = PEOPLE[p]; return `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#262a31"/>${figure(p, 50, 1.55, 58)}</svg>`; };
+
+/* ---- Pip (static SVG, animated by GSAP so it seeks cleanly) ---- */
+let pipN = 0;
+function pip(host, mood) {
+  const id = "pp" + (++pipN);
+  host.innerHTML = `<svg class="pip" viewBox="0 0 120 120" data-m="${mood}"><defs><clipPath id="${id}"><circle cx="60" cy="62" r="25"/></clipPath></defs>
+  <ellipse cx="60" cy="113" rx="28" ry="4.5" fill="#000" opacity=".25"/>
+  <g class="body"><rect x="42" y="6" width="26" height="10" rx="3" fill="#a4421f"/><circle class="led" cx="48.5" cy="11" r="2.2" fill="#ffe1d3"/>
+  <rect x="12" y="14" width="96" height="92" rx="40" fill="#ee6c3c"/><rect x="12" y="14" width="96" height="92" rx="40" fill="#fff" opacity=".07"/>
+  <g fill="#ff9a78" opacity=".55"><ellipse cx="28" cy="82" rx="7" ry="4.2"/><ellipse cx="92" cy="82" rx="7" ry="4.2"/></g>
+  <path class="brk" d="M30 44V34H40M80 34H90V44M90 80V90H80M40 90H30V80" fill="none" stroke="#1a0a03" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+  <circle cx="60" cy="62" r="29" fill="#1a0a03"/><circle cx="60" cy="62" r="25" fill="#f6f1ec"/>
+  <g clip-path="url(#${id})"><g class="iris"><circle cx="60" cy="62" r="15" fill="#2c6bd6"/><circle cx="60" cy="62" r="15" fill="none" stroke="#9cc0ff" stroke-width="1.2" opacity=".6"/><circle cx="60" cy="62" r="6.2" fill="#0b1020"/><circle cx="53.5" cy="55.5" r="3.4" fill="#fff"/><circle cx="65.5" cy="67" r="1.6" fill="#fff"/></g>
+  <rect class="scan" x="30" y="30" width="60" height="5" rx="2.5" fill="#ee6c3c" opacity="0"/><rect class="lid" x="30" y="30" width="60" height="64" fill="#ee6c3c"/></g>
+  <path class="mouth" d="${mood === "happy" ? "M49 89 Q60 104 71 89Z" : "M51 91 Q60 98 69 91"}" fill="${mood === "happy" ? "#1a0a03" : "none"}" stroke="#1a0a03" stroke-width="3" stroke-linecap="round"/></g></svg>`;
+  const s = host.querySelector("svg");
+  gsap.set(s.querySelector(".lid"), { scaleY: 0, svgOrigin: "60 30" });
+  return s;
+}
+function blink(tl, s, t) { const l = s.querySelector(".lid"); tl.to(l, { scaleY: 1, duration: .07, ease: "power2.in" }, t).to(l, { scaleY: 0, duration: .11, ease: "power2.out" }, t + .09); }
+function look(tl, s, x, y, t, d = .35) { tl.to(s.querySelector(".iris"), { x: x * 7, y: y * 6, duration: d, ease: "power2.out" }, t); }
+
+/* ---- build DOM ---- */
+const s1pip = pip($("#s1pip"), "happy"), brandPip = pip($("#brandpip"), "idle"), jpip = pip($("#jpip"), "idle"), dpip = pip($("#dpip"), "idle"), s7pip = pip($("#s7pip"), "happy");
+$("#s1brand").innerHTML = `<span style="display:block;width:46px;height:46px" id="s1b"></span>faceframe`; pip($("#s1b"), "idle");
+$("#rail").innerHTML = ["resolve", "scan", "extract", "cluster", "finalize"].map(n => `<div class="stage" data-n="${n}"><div class="n">${n}</div><div class="t">waiting</div><i class="fill"></i></div>`).join("");
+const LOGS = [["15:11:39", "resolve", "info", "folder found: 1,132 media files"], ["15:11:40", "scan", "info", "1,014 photos, 118 videos"], ["15:11:41", "extract", "info", "4 workers on CoreML (Neural Engine + GPU)"],
+  ["15:11:46", "extract", "info", "312/1132 files, 6.1 files/s"], ["15:11:58", "extract", "info", "781/1132 files, 6.2 files/s"], ["15:12:09", "extract", "info", "1132/1132 files, 5,083 faces"],
+  ["15:12:10", "cluster", "info", "31 raw groups -> 25 after 6 merges (3 blocked by same-frame veto)"], ["15:12:11", "finalize", "info", "gallery ready: 25 people, 2 review suggestions"]];
+$("#logs").innerHTML = LOGS.map(l => `<div class="ll"><span>${l[0]}</span><span class="s">${l[1]}</span><span>${l[2]}</span><span class="m">${l[3]}</span></div>`).join("");
+$("#people").innerHTML = `<div class="pp all"><div class="av">&#9638;</div><div class="nm">Everyone</div><div class="ct">1,132</div></div>` + PEOPLE.map((P, i) => `<div class="pp" data-i="${i}"><div class="av">${avSVG(i)}</div><div class="nm">${P.n}</div><div class="ct">${P.c}</div></div>`).join("");
+const tiles = [];
+for (let i = 0; i < 24; i++) { const k = 1 + Math.floor(rng() * 3), ps = []; while (ps.length < k) { const p = Math.floor(rng() * 6); if (!ps.includes(p)) ps.push(p); }
+  tiles.push(ps); const d = document.createElement("div"); d.className = "tile" + (i % 7 === 3 ? " tall" : ""); d.dataset.p = ps.join(","); d.innerHTML = tileSVG(ps, i); $("#grid").appendChild(d); }
+[[6], [2], [7], [4]].forEach((p, i) => { $("#st" + (i + 1)).innerHTML = [0, 1, 2].map(() => `<div class="f">${avSVG(p[0])}</div>`).join(""); });
+$("#sites").innerHTML = [0, 1, 2, 3].map(i => `<div class="site"><div class="shot">${[0, 1, 2, 3, 4, 5].map(j => `<div>${tileSVG([i], i + j)}</div>`).join("")}</div><b>${PEOPLE[i].n}</b><small>${[48, 31, 27, 26][i]} MB, ${[395, 261, 225, 218][i]} items</small></div>`).join("");
+
+/* position helper in root coordinates (works even if the preview scales the stage) */
+const rootEl = $("#root");
+function at(el, fx = .5, fy = .5) { const r = el.getBoundingClientRect(), R = rootEl.getBoundingClientRect(), k = R.width / 1920; const w = $("#w").getBoundingClientRect();
+  return { x: (r.left - w.left) / k + r.width / k * fx, y: (r.top - w.top) / k + r.height / k * fy }; }
+
+/* ---- timeline ---- */
+const tl = gsap.timeline({ paused: true });
+const E = "power3.out";
+/* S1 */
+gsap.set("#s1pip", { scale: .5, opacity: 0, y: 50 }); gsap.set("#s1h .w", { opacity: 0, y: 40 }); gsap.set(["#s1sub", "#s1brand"], { opacity: 0, y: 20 });
+tl.to("#s1pip", { scale: 1, opacity: 1, y: 0, duration: .9, ease: "back.out(1.6)" }, .15)
+  .to("#s1brand", { opacity: 1, y: 0, duration: .5, ease: E }, .5)
+  .to("#s1h .w", { opacity: 1, y: 0, duration: .6, ease: E, stagger: .08 }, .65)
+  .to("#s1sub", { opacity: 1, y: 0, duration: .5, ease: E }, 1.9);
+look(tl, s1pip, 1, -.2, 1.2); look(tl, s1pip, -.5, .3, 2.3); look(tl, s1pip, 0, 0, 3.2); blink(tl, s1pip, 2.0); blink(tl, s1pip, 3.5);
+tl.to("#s1", { opacity: 0, duration: .5, ease: "power2.in" }, 4.55);
+
+/* window enters */
+const W0 = 4.4;
+gsap.set("#w", { y: 90, opacity: 0, scale: .96 }); gsap.set(["#scrJob", "#scrGal", "#ovDup", "#ovExp", "#toast"], { opacity: 0 });
+gsap.set("#cap > div", { y: 14 });
+tl.to("#w", { y: 0, opacity: 1, scale: 1, duration: .9, ease: E }, W0 + .1);
+const cap = (id, a, b) => { tl.to(id, { opacity: 1, y: 0, duration: .45, ease: E }, a).to(id, { opacity: 0, y: -10, duration: .35, ease: "power2.in" }, b); };
+
+/* S2 home: type path, click Build */
+const path = "/Volumes/Photos/family-trip-2026", typed = { n: 0 };
+tl.to(typed, { n: path.length, duration: 2.3, ease: "none", onUpdate: () => { $("#typed").textContent = path.slice(0, Math.round(typed.n)); } }, 6.0);
+tl.to("#caret", { opacity: 0, duration: .01 }, 9.1);
+tl.fromTo("#kind", { opacity: 0 }, { opacity: 1, duration: .3, onStart: () => { $("#kind").textContent = "Local folder on this Mac"; } }, 8.4);
+cap("#c1", 5.6, 10.6);
+const cur = $("#cur"), rip = $("#rip");
+const bBuild = at($("#bBuild"), .5, .5), bBrowse = at($("#bBrowse"), .5, .5);
+gsap.set(cur, { x: 900, y: 760, opacity: 0 });
+tl.to(cur, { opacity: 1, duration: .3 }, 5.4).to(cur, { x: bBrowse.x, y: bBrowse.y, duration: .9, ease: "power2.inOut" }, 5.4)
+  .to(cur, { x: bBuild.x, y: bBuild.y, duration: .9, ease: "power2.inOut" }, 9.0);
+function click(t, p) { tl.set(rip, { x: p.x - 10, y: p.y - 10, opacity: 1, scale: .6 }, t).to(rip, { scale: 4, opacity: 0, duration: .5, ease: "power2.out" }, t); }
+click(10.0, bBuild); tl.to("#bBuild", { scale: .95, duration: .08, yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, 10.0);
+
+/* S3 job */
+const J0 = 10.9;
+tl.to("#scrHome", { opacity: 0, x: -40, duration: .4, ease: "power2.in" }, J0 - .2).fromTo("#scrJob", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .5, ease: E }, J0);
+tl.to(cur, { opacity: 0, duration: .2 }, J0 - .3);
+cap("#c2", J0 + .3, J0 + 6.4);
+const P0 = J0 + .6, PD = 5.4, prog = { v: 0 };
+tl.to(prog, { v: 1, duration: PD, ease: "power1.inOut", onUpdate: () => { const v = prog.v;
+  $("#cnt").textContent = Math.round(v * 1132).toLocaleString(); $("#k3").textContent = Math.round(v * 5083).toLocaleString();
+  $("#k1").textContent = (v > .02 ? 5.6 + Math.sin(v * 9) * .6 : v * 280).toFixed(1); $("#k2").textContent = v > .98 ? "0s" : Math.round((1 - v) * 180) + "s";
+  $("#gcv").textContent = Math.round(55 + Math.sin(v * 14) * 18) + "%"; } }, P0);
+tl.fromTo("#pb", { scaleX: 0 }, { scaleX: 1, duration: PD, ease: "power1.inOut" }, P0);
+tl.fromTo("#gc", { scaleX: .1 }, { scaleX: .62, duration: 1.2, ease: E }, P0).fromTo("#gn", { scaleX: .05 }, { scaleX: .8, duration: 1.2, ease: E }, P0 + .2).fromTo("#gm", { scaleX: .1 }, { scaleX: .4, duration: 1.5, ease: E }, P0);
+tl.fromTo("#spk", { strokeDasharray: 700, strokeDashoffset: 700 }, { strokeDashoffset: 0, duration: PD, ease: "none" }, P0);
+const stageT = [0, .5, 1.1, 4.3, 5.1], stageEnd = [.5, 1.1, 4.3, 5.1, 5.6];
+document.querySelectorAll(".stage").forEach((st, i) => { const t = st.querySelector(".t"), f = st.querySelector(".fill");
+  tl.fromTo(f, { scaleX: 0 }, { scaleX: 1, duration: stageEnd[i] - stageT[i], ease: "none" }, P0 + stageT[i])
+    .call(() => { t.textContent = "running"; t.style.color = "#ee6c3c"; }, null, P0 + stageT[i])
+    .call(() => { t.textContent = ["0.0s", "0.6s", "42s", "6s", "0.4s"][i]; t.style.color = "#3fb27f"; }, null, P0 + stageEnd[i]); });
+tl.call(() => { }, null, P0);
+[0, 1, 2, 4, 5, 6, 7, 8].forEach((_, i) => { if (i < LOGS.length) tl.to(document.querySelectorAll(".ll")[i], { opacity: 1, duration: .25 }, P0 + [0, .5, 1.1, 2.2, 3.6, 4.9, 5.2, 5.6][i]); });
+look(tl, jpip, 1, .3, P0); look(tl, jpip, -1, .3, P0 + .8); look(tl, jpip, 1, -.3, P0 + 1.6); look(tl, jpip, -1, -.2, P0 + 2.4); look(tl, jpip, 1, .3, P0 + 3.2); look(tl, jpip, -1, 0, P0 + 4.0);
+tl.to(jpip.querySelector(".scan"), { opacity: .9, duration: .2 }, P0).to(jpip.querySelector(".scan"), { attr: { y: 90 }, duration: .9, ease: "sine.inOut", yoyo: true, repeat: 5 }, P0);
+tl.to(jpip.querySelector(".scan"), { opacity: 0, duration: .2 }, P0 + 5.5);
+tl.to(jpip.querySelector(".mouth"), { attr: { d: "M49 89 Q60 104 71 89Z", fill: "#1a0a03" }, duration: .01 }, P0 + 5.6).to(jpip, { scale: 1.12, duration: .25, yoyo: true, repeat: 1, transformOrigin: "50% 100%", ease: "back.out(2)" }, P0 + 5.6);
+
+/* S4 gallery */
+const G0 = 17.5;
+tl.to("#scrJob", { opacity: 0, x: -40, duration: .4, ease: "power2.in" }, G0 - .3).fromTo("#scrGal", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: .5, ease: E }, G0);
+tl.from(".pp", { scale: .4, opacity: 0, duration: .5, ease: "back.out(1.8)", stagger: .06 }, G0 + .3);
+tl.from(".tile", { scale: .85, opacity: 0, duration: .45, ease: E, stagger: .035 }, G0 + .5);
+cap("#c3", G0 + .6, G0 + 8.4);
+const pp = i => $(`.pp[data-i="${i}"]`);
+function pick(t, i, label) {
+  const c = at(pp(i), .5, .4);
+  tl.to(cur, { opacity: 1, duration: .2 }, t - 1.0).to(cur, { x: c.x, y: c.y, duration: .8, ease: "power2.inOut" }, t - 1.0);
+  click(t, c);
+  PEOPLE.forEach((_, j) => tl.to(pp(j).querySelector(".av"), { borderColor: j === i ? "#ee6c3c" : "rgba(0,0,0,0)", duration: .2 }, t));
+  document.querySelectorAll(".tile").forEach(el => { const on = el.dataset.p.split(",").includes(String(i)); tl.to(el, { opacity: on ? 1 : .13, scale: on ? 1 : .93, borderColor: on ? "#ee6c3c" : "rgba(0,0,0,0)", duration: .35, ease: E }, t + .05); });
+  tl.call(() => { $("#shown").textContent = label; }, null, t + .05);
+}
+pick(G0 + 2.9, 1, "261 shown"); pick(G0 + 4.9, 3, "218 shown");
+tl.call(() => { $("#shown").textContent = "1,132 shown"; }, null, G0 + 7.1);
+document.querySelectorAll(".tile").forEach(el => tl.to(el, { opacity: 1, scale: 1, borderColor: "rgba(0,0,0,0)", duration: .35, ease: E }, G0 + 7.1));
+PEOPLE.forEach((_, j) => tl.to(pp(j).querySelector(".av"), { borderColor: "rgba(0,0,0,0)", duration: .2 }, G0 + 7.1));
+
+/* S5 duplicates */
+const D0 = G0 + 8.6;
+const bDup = at($("#bDup"), .5, .5);
+tl.to(cur, { x: bDup.x, y: bDup.y, duration: .8, ease: "power2.inOut" }, D0 - 1.0); click(D0, bDup);
+tl.fromTo("#ovDup", { opacity: 0 }, { opacity: 1, duration: .35 }, D0 + .15).from("#ovDup .box", { y: 40, scale: .96, duration: .55, ease: E }, D0 + .15);
+cap("#c4", D0 + .5, D0 + 4.8);
+const bSame = at($("#bSame"), .5, .5);
+tl.to(cur, { x: bSame.x, y: bSame.y, duration: .9, ease: "power2.inOut" }, D0 + 1.1); click(D0 + 2.2, bSame);
+tl.to("#dup1", { x: 80, opacity: 0, duration: .4, ease: "power2.in" }, D0 + 2.4);
+tl.to("#dup2", { y: -6, duration: .3 }, D0 + 2.9);
+tl.to("#ovDup", { opacity: 0, duration: .35 }, D0 + 3.6).to(cur, { opacity: 0, duration: .2 }, D0 + 3.5);
+tl.fromTo("#toast", { opacity: 0, y: 30, xPercent: -50 }, { opacity: 1, y: 0, xPercent: -50, duration: .45, ease: "back.out(1.6)" }, D0 + 3.7).to("#toast", { opacity: 0, y: 10, duration: .3 }, D0 + 5.4);
+tl.call(() => { $("#bDup").querySelector(".badge").textContent = "1"; }, null, D0 + 3.6);
+look(tl, dpip, 1, 0, D0 + .6); look(tl, dpip, -1, 0, D0 + 1.4); blink(tl, dpip, D0 + 2.0);
+
+/* S6 export per person */
+const X0 = D0 + 5.9;
+const bExp = at($("#bExp"), .5, .5);
+gsap.set(cur, { x: bDup.x, y: bDup.y });
+tl.to(cur, { opacity: 1, duration: .2 }, X0 - 1.2).to(cur, { x: bExp.x, y: bExp.y, duration: .9, ease: "power2.inOut" }, X0 - 1.2); click(X0, bExp);
+tl.fromTo("#ovExp", { opacity: 0 }, { opacity: 1, duration: .35 }, X0 + .2).from("#ovExp .box", { y: 40, scale: .96, duration: .55, ease: E }, X0 + .2);
+tl.from(".site", { y: 40, opacity: 0, scale: .9, duration: .55, ease: "back.out(1.5)", stagger: .14 }, X0 + .6);
+tl.to(cur, { opacity: 0, duration: .2 }, X0 + .4);
+cap("#c5", X0 + .5, X0 + 3.4);
+tl.to("#win", { opacity: 0, scale: .97, duration: .5, ease: "power2.in" }, 36.95);
+
+/* S7 end */
+gsap.set("#s7pip", { scale: .6, opacity: 0 }); gsap.set(["#s7h", "#inst", "#url", "#by"], { opacity: 0, y: 30 });
+tl.to("#s7pip", { scale: 1, opacity: 1, duration: .8, ease: "back.out(1.7)" }, 37.2).to("#s7h", { opacity: 1, y: 0, duration: .6, ease: E }, 37.5)
+  .to("#inst", { opacity: 1, y: 0, duration: .5, ease: E }, 38.0).to("#url", { opacity: 1, y: 0, duration: .5, ease: E }, 39.3).to("#by", { opacity: 1, y: 0, duration: .5, ease: E }, 39.6);
+const cmd = "curl -fsSL faceframe.buildwithmanish.com/install.sh | bash", tp = { n: 0 };
+tl.to(tp, { n: cmd.length, duration: 1.2, ease: "none", onUpdate: () => { $("#insttxt").textContent = " " + cmd.slice(0, Math.round(tp.n)); } }, 38.1);
+look(tl, s7pip, 1, 0, 38.0); look(tl, s7pip, -1, .2, 39.2); look(tl, s7pip, 0, 0, 40.4); blink(tl, s7pip, 40.0); blink(tl, s7pip, 41.2);
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

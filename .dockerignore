@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+.DS_Store
+# runtime data lives in ~/.faceframe by default; never commit media or embeddings
+.faceframe/
+jobs/
+data/
+logs/
+raw/
+*.npy
+.env
+.wrangler/

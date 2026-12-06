@@ -1,0 +1,17 @@
+name: Bug report
+description: Something is broken or wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What did you expect instead?" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+  - type: input
+    id: env
+    attributes: { label: "OS, Python version, faceframe version", placeholder: "macOS 15, Python 3.13, 0.1.0" }
+  - type: textarea
+    id: logs
+    attributes: { label: "Logs (job log export). Remove anything private.", render: json }

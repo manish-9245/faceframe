@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>faceframe: photos and videos, sorted by face. Private and local.</title>
+<meta name="description" content="Point faceframe at a folder or a public Google Drive link and get a fast gallery sorted by face. Runs entirely on your machine. Open source, MIT.">
+<link rel="canonical" href="https://faceframe.buildwithmanish.com/">
+<meta property="og:type" content="website"><meta property="og:title" content="faceframe: photos and videos, sorted by face">
+<meta property="og:description" content="A private, local-first gallery sorted by face. Open source."><meta property="og:url" content="https://faceframe.buildwithmanish.com/">
+<meta property="og:image" content="https://faceframe.buildwithmanish.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='10' fill='%23ee6c3c'/%3E%3Ccircle cx='16' cy='17' r='6.5' fill='%23fff'/%3E%3Ccircle cx='16' cy='17' r='3.2' fill='%231a0a03'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;650&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="_shared/app.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span id="brand-pip"></span>faceframe</a>
+  <span class="spacer"></span>
+  <nav class="nav"><a href="#demo">Demo</a><a href="#why">Why it's accurate</a><a href="#start">Install</a><a href="https://github.com/manish-9245/faceframe/tree/main/docs">Docs</a></nav>
+  <a class="btn primary" href="https://github.com/manish-9245/faceframe" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Star on GitHub</a>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow mono">Open source · MIT · runs on your Mac</p>
+    <h1>Everyone's photos, <em>sorted by who's in them.</em></h1>
+    <p class="lede">Point faceframe at a folder or a public Google Drive link. It finds every face, groups people, and gives you a gallery to browse, download by person, and share as a static site. Nothing leaves your machine.</p>
+    <div class="install" id="install">
+      <code class="mono"><span class="prompt">$</span> curl -fsSL https://faceframe.buildwithmanish.com/install.sh | bash</code>
+      <button class="btn sm" id="copy" aria-label="Copy install command">Copy</button>
+    </div>
+    <p class="hint">Needs Python 3.10+ and ffmpeg. <a href="#start">Other ways to install</a></p>
+  </div>
+  <div class="hero-pip"><span class="pip-host" id="hero-pip"></span></div>
+</section>
+
+<section id="demo" class="wrap demo">
+  <div class="frame">
+    <video id="vid" controls playsinline preload="metadata" poster="demo-poster.jpg">
+      <source src="demo.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="cap mono">60 seconds: paste a folder, watch it work, browse by person, export a site. The demo uses illustrated stand-in photos, never real people.</p>
+</section>
+
+<section class="wrap stats">
+  <div><b class="mono">~6/s</b><span>files per second on an M-series Mac, using the Neural Engine</span></div>
+  <div><b class="mono">0</b><span>uploads, accounts or API keys</span></div>
+  <div><b class="mono">1 line</b><span>to install, one click to browse a folder</span></div>
+  <div><b class="mono">MIT</b><span>licensed. Fork it, ship it, change it</span></div>
+</section>
+
+<section id="why" class="wrap why">
+  <h2>The hard part of face sorting is not splitting one person in two</h2>
+  <p class="lede">Most tools group faces by distance and call it done. Then your cousin shows up as "Person 9" and "Person 25". faceframe has four guards against that, and a review queue for what is left.</p>
+  <ol class="guards">
+    <li><span class="n mono">01</span><div><h3>Quality gate</h3><p>Only frontal, sharp, uncut faces may start a person. A blurry profile can join one, but never create a fragment.</p></div></li>
+    <li><span class="n mono">02</span><div><h3>Best-match linkage</h3><p>Groups merge when their best faces agree, not their averages, because a turned head drags an average off.</p></div></li>
+    <li><span class="n mono">03</span><div><h3>Same-frame veto</h3><p>Two faces in one photo are two people. Groups that share frames never merge, however alike they look.</p></div></li>
+    <li><span class="n mono">04</span><div><h3>Ask, don't guess</h3><p>Near-misses become "Possible duplicates". One click merges them. One click undoes it.</p></div></li>
+  </ol>
+</section>
+
+<section class="wrap feats">
+  <h2>Everything after the sort, too</h2>
+  <ul>
+    <li><b>Find me</b> Upload a selfie or use the live camera. See every photo you are in.</li>
+    <li><b>Download by person</b> A person, a selection, or everything, as a streaming zip.</li>
+    <li><b>Static export</b> One site for the whole event, or one site per person to hand out.</li>
+    <li><b>Photos and videos</b> Videos are sampled, and appear under everyone found in them.</li>
+    <li><b>Telemetry you can read</b> Live stages, throughput, ETA and structured logs.</li>
+    <li><b>Fix mistakes in place</b> Rename, merge, hide, undo. No spreadsheet.</li>
+  </ul>
+</section>
+
+<section id="start" class="wrap start">
+  <h2>Install in a minute</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="one">One line</button><button role="tab" aria-selected="false" data-t="src">From source</button><button role="tab" aria-selected="false" data-t="dock">Docker</button>
+  </div>
+  <pre class="mono panel" data-p="one"><code>curl -fsSL https://faceframe.buildwithmanish.com/install.sh | bash
+faceframe</code></pre>
+  <pre class="mono panel" data-p="src" hidden><code>git clone https://github.com/manish-9245/faceframe.git
+cd faceframe
+make run</code></pre>
+  <pre class="mono panel" data-p="dock" hidden><code>PHOTOS=/path/to/photos docker compose up --build</code></pre>
+  <p class="hint">Then open <span class="mono">localhost:8000</span>, click Browse, and press Build gallery. The first run downloads the face model once (about 300 MB).</p>
+</section>
+
+<section class="wrap maker">
+  <span class="pip-host" id="maker-pip"></span>
+  <div>
+    <h2>Made by Manish</h2>
+    <p>I built faceframe after a festival left me with a thousand photos and everyone asking "which ones am I in?". It is open source, and pull requests are very welcome.</p>
+    <p class="links"><a class="btn" href="https://github.com/manish-9245" rel="noopener">@manish-9245 on GitHub</a><a class="btn" href="https://github.com/manish-9245/faceframe/blob/main/CONTRIBUTING.md" rel="noopener">Contribute</a><a class="btn" href="https://github.com/manish-9245/faceframe/issues/new/choose" rel="noopener">Report a bug</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">faceframe · MIT · <a href="https://github.com/manish-9245/faceframe">GitHub</a> · by <a href="https://github.com/manish-9245">Manish</a></footer>
+
+<script src="_shared/mascot.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>
