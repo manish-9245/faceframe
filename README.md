@@ -65,6 +65,43 @@ Open <http://localhost:8000>, click **Browse** (or paste a path or Drive link), 
 
 > A Drive folder must be shared as **Anyone with the link**. Files Google refuses to serve publicly are skipped and listed in the logs.
 
+## Architecture (high level)
+
+Everything runs on one machine. A small FastAPI server starts one pipeline subprocess per job, and a vanilla-JS single-page app reads the results.
+
+```mermaid
+flowchart LR
+  subgraph Input
+    D[Google Drive folder link]
+    L[Local folder]
+  end
+  subgraph Pipeline["Pipeline (one subprocess per job)"]
+    F[Fetch<br/>gdown, no API key] --> S[Scan media]
+    S --> E[Extract<br/>worker pool: SCRFD detect +<br/>ArcFace 512-d embeddings<br/>ONNX Runtime: CUDA / CoreML / CPU]
+    E --> C[Cluster<br/>quality gate, HDBSCAN,<br/>top-k linkage, same-frame veto,<br/>attach + review suggestions]
+    C --> G[Finalize<br/>index.json, thumbs, avatars]
+  end
+  D --> F
+  L --> S
+  G --> ST[(Job folder<br/>jobs/id/)]
+  Pipeline -. JSONL events .-> ST
+  ST --> API[FastAPI server<br/>127.0.0.1 only]
+  API -- SSE telemetry --> UI[Web app<br/>browse, rename, merge,<br/>selfie search, zip]
+  API --> X[Static export<br/>per person or all<br/>copy photos or link to Drive]
+```
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Face model | InsightFace `buffalo_l` (SCRFD + ArcFace) | Strong accuracy, runs offline on ONNX Runtime |
+| Acceleration | CUDA, then CoreML (Apple Neural Engine), then CPU | Picked at runtime, no config |
+| Grouping | HDBSCAN plus guards against splitting one person | Look-alikes and pose changes are the real failure mode |
+| Server | FastAPI, subprocess per job, streaming ZIP | A crashed job can't take the app down, and big zips don't sit in memory |
+| Progress | JSONL events per job, streamed over SSE | Live stages, ETA and logs, and the log survives restarts |
+| Storage | Plain files under `~/.faceframe` | No database to run, jobs are easy to inspect and delete |
+| Frontend | Vanilla JS, no build step | Contributors can edit and reload |
+
+The data flow in detail is in [How it works](docs/how-it-works.md).
+
 ## Where your data goes
 
 Nowhere. Photos, thumbnails, face embeddings and galleries live in `~/.faceframe` (set `FACEFRAME_HOME` to change it). The server binds to `127.0.0.1` only. The only network calls are the one-time model download and, for Drive sources, the download from Google. Face embeddings are biometric data: if you publish a gallery of other people, tell them first. See [SECURITY.md](SECURITY.md).
