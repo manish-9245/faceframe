@@ -38,3 +38,8 @@ section{padding:84px 0}
 .faqlist summary{cursor:pointer;font-size:17px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}
 .faqlist summary::-webkit-details-marker{display:none} .faqlist summary::after{content:"+";color:var(--faint);font-size:22px;line-height:1;transition:rotate .25s var(--ease)}
 .faqlist details[open] summary::after{rotate:45deg} .faqlist p{margin:12px 0 0;color:var(--mut);max-width:68ch}
+/* breathing room above headings, and anchored sections clear the sticky header */
+section{scroll-margin-top:84px}
+section:not(.hero):not(.demo){padding-top:112px}
+section h2{margin-top:8px}
+@media(max-width:700px){section:not(.hero):not(.demo){padding-top:84px}}
