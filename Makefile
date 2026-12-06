@@ -1,4 +1,4 @@
-.PHONY: landing-build setup run test lint smoke docker deploy-landing clean
+.PHONY: llms-full landing-build setup run test lint smoke docker deploy-landing clean
 PY ?= python3
 VENV := .venv
 BIN := $(VENV)/bin
@@ -25,7 +25,7 @@ smoke: setup  ## end-to-end test against a running server: make smoke DIR=/path/
 docker:  ## build and run in Docker (CPU)
 	docker compose up --build
 
-landing-build:  ## copy shared UI assets and the installer into landing/
+landing-build: llms-full  ## copy shared UI assets and the installer into landing/
 	mkdir -p landing/_shared && cp faceframe/web/app.css faceframe/web/mascot.js landing/_shared/ && cp scripts/install.sh landing/install.sh
 
 deploy-landing: landing-build  ## needs CLOUDFLARE_API_TOKEN
@@ -33,3 +33,6 @@ deploy-landing: landing-build  ## needs CLOUDFLARE_API_TOKEN
 
 clean:
 	rm -rf $(VENV) build dist *.egg-info .pytest_cache .ruff_cache
+
+llms-full:  ## bundle README and docs into one LLM-friendly file for the landing page
+	@{ cat README.md; for f in docs/how-it-works.md docs/deploy.md docs/api.md docs/faq.md docs/troubleshooting.md; do printf '\n\n---\n\n'; cat $$f; done; } > landing/llms-full.txt

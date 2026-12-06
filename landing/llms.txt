@@ -1,0 +1,24 @@
+# faceframe
+
+> faceframe is a free, open-source (MIT) tool that sorts a folder of photos and videos by face. Point it at a local folder or a public Google Drive link and it builds a gallery grouped by person that you can browse, download by person, and export as a static website. It runs entirely on your own machine (best on Apple Silicon Macs) and never uploads your photos.
+
+Creator: Manish (https://github.com/manish-9245). Source: https://github.com/manish-9245/faceframe. Site: https://faceframe.buildwithmanish.com/
+
+## Use it
+- [Install and quick start](https://github.com/manish-9245/faceframe#quick-start): one-line installer, from source with `make run`, or Docker
+- [Website and demo video](https://faceframe.buildwithmanish.com/): what it does in 42 seconds
+
+## Documentation
+- [How it works](https://github.com/manish-9245/faceframe/blob/main/docs/how-it-works.md): pipeline and the clustering guards that stop one person becoming two groups
+- [Deploying a gallery](https://github.com/manish-9245/faceframe/blob/main/docs/deploy.md): export a static site per person and host it on Cloudflare Pages, Netlify or Vercel
+- [HTTP API](https://github.com/manish-9245/faceframe/blob/main/docs/api.md)
+- [FAQ](https://github.com/manish-9245/faceframe/blob/main/docs/faq.md)
+- [Troubleshooting](https://github.com/manish-9245/faceframe/blob/main/docs/troubleshooting.md)
+
+## Project
+- [Contributing](https://github.com/manish-9245/faceframe/blob/main/CONTRIBUTING.md)
+- [Security and privacy](https://github.com/manish-9245/faceframe/blob/main/SECURITY.md)
+- [Changelog](https://github.com/manish-9245/faceframe/blob/main/CHANGELOG.md)
+
+## Optional
+- [Full documentation in one file](https://faceframe.buildwithmanish.com/llms-full.txt)

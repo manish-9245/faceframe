@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use faceframe, please cite it as below."
+title: "faceframe: sort photos and videos by face, locally"
+type: software
+version: 0.1.0
+date-released: 2026-12-06
+license: MIT
+repository-code: "https://github.com/manish-9245/faceframe"
+url: "https://faceframe.buildwithmanish.com"
+abstract: "Open-source, local-first tool that sorts a folder or public Google Drive link of photos and videos by face and exports a static gallery per person."
+keywords: [face recognition, face clustering, photo organizer, photo gallery, insightface, local-first, privacy]
+authors:
+  - alias: "manish-9245"
+    name: "Manish"

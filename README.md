@@ -2,6 +2,8 @@
 
 # faceframe
 
+### Open-source, offline photo organizer that sorts photos and videos by face
+
 **Point it at a folder or a public Google Drive link. Get a fast, private gallery sorted by face.**
 
 Runs entirely on your machine. No account, no upload, no API key.
@@ -15,6 +17,8 @@ Runs entirely on your machine. No account, no upload, no API key.
 </div>
 
 [![faceframe demo](landing/demo-poster.jpg)](https://faceframe.buildwithmanish.com/#demo)
+
+**faceframe** is a free, MIT-licensed tool that groups the photos and videos in a folder or a public Google Drive link by the people in them. It uses InsightFace (SCRFD + ArcFace) face recognition on your own machine, so nothing is uploaded, and it produces a gallery you can browse, download by person, and export as a static website. It is built for event photos: weddings, festivals, reunions, trips.
 
 Weddings, festivals, reunions, trips: a thousand photos and videos in one folder, and everyone wants only the ones they are in. faceframe finds every face, groups them by person, and gives you a gallery you can browse, download by person, and share as a static website.
 
@@ -79,6 +83,7 @@ faceframe [--host 127.0.0.1] [--port 8000] [--no-open]
 - [How it works](docs/how-it-works.md): pipeline, clustering and why people don't get split
 - [Deploying a gallery](docs/deploy.md): Cloudflare Pages, Netlify, Vercel, or any static host
 - [HTTP API](docs/api.md): everything the UI calls
+- [FAQ](docs/faq.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 
@@ -88,6 +93,17 @@ faceframe [--host 127.0.0.1] [--port 8000] [--no-open]
 - A static export contains resized copies of every photo, so it can be large. Use per-person export to keep sites small.
 - Faces that are tiny, blurred, or turned away may land in **Unsorted**. They can still be found by browsing.
 - Face recognition is not perfect. Review the duplicates panel after a big run.
+
+## Compared with other tools
+
+| | faceframe | Google Photos | digiKam |
+| --- | --- | --- | --- |
+| Photos stay on your machine | Yes | No (uploaded) | Yes |
+| Input | Folder or public Drive link | Your Google library | Local library |
+| Hand one person a private gallery | Static site per person | Share album | No built-in web export |
+| Scope | One job, small and scriptable | Cloud photo service | Full photo manager |
+
+faceframe is not a replacement for a photo manager. It turns a pile of event photos into a face-sorted gallery you can share.
 
 ## Creator
 
