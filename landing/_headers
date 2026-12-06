@@ -1,8 +1,12 @@
-/install.sh
-  Content-Type: text/plain; charset=utf-8
-  Cache-Control: public, max-age=300
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Cache-Control: public, max-age=0, must-revalidate
+/install.sh
+  Content-Type: text/plain; charset=utf-8
 /demo.mp4
+  Cache-Control: public, max-age=86400
+/og.png
+  Cache-Control: public, max-age=86400
+/demo-poster.jpg
   Cache-Control: public, max-age=86400
