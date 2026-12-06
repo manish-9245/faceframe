@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "faceframe"
-version = "0.2.0"
+version = "0.2.1"
 description = "Point it at a folder or a public Google Drive link. Get a fast, private gallery sorted by face. Runs entirely on your machine."
 readme = "README.md"
 license = { text = "MIT" }

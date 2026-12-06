@@ -76,6 +76,7 @@ async function home() {
       <details class="opts"><summary>${icon("sliders-horizontal")} Options</summary>
         <div class="grid2"><div class="field"><label for="nm">Gallery name</label><input class="input" id="nm" placeholder="Taken from the folder name"></div>
         <div class="field"><label for="lim">Process only the first N files</label><input class="input" id="lim" inputmode="numeric" placeholder="All files"></div></div>
+        <label class="check"><input type="checkbox" id="nov"> Skip videos <span class="hint">Photos only. Much faster for folders with large videos.</span></label>
       </details>
     </form>
     <div class="steps rise" style="--i:4"><div><b>Fetch and scan</b>Folders, subfolders, photos and videos.</div><div><b>Match every face</b>On the Neural Engine, in parallel.</div><div><b>Browse and download</b>By person, in one click or as a zip.</div></div>
@@ -95,7 +96,7 @@ async function home() {
   $("#br").onclick = async () => { const b = $("#br"); b.disabled = true; Pip.mood(pip, "curious"); Pip.say(host, "Pick a folder in the Finder window.");
     try { const r = await post("/api/pick"); if (r.path) { src.value = r.path; src.oninput(); } } catch {} b.disabled = false; };
   $("#f").onsubmit = async e => { e.preventDefault(); go_.disabled = true; go_.innerHTML = `Starting...`; Pip.mood(pip, "scan"); Pip.say(host, "On it.");
-    try { const j = await post("/api/jobs", { source: src.value, name: $("#nm").value, limit: $("#lim").value || undefined }); setTimeout(() => go(`/j/${j.id}`), 450); }
+    try { const j = await post("/api/jobs", { source: src.value, name: $("#nm").value, limit: $("#lim").value || undefined, skip_videos: $("#nov").checked || undefined }); setTimeout(() => go(`/j/${j.id}`), 450); }
     catch (err) { src.classList.add("bad"); kind.className = "kind hint err"; kind.textContent = err.message; go_.disabled = false; go_.innerHTML = `Build gallery ${icon("arrow-right")}`;
       Pip.mood(pip, "sad"); Pip.say(host, "I couldn't use that."); setTimeout(() => Pip.mood(pip, "curious"), 2400); } };
   let timer;

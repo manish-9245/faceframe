@@ -4,7 +4,7 @@ The UI is a thin client over this API. Interactive docs are at `/docs` when the 
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/jobs` | Start a job. Body: `{source, name?, limit?}` |
+| `POST` | `/api/jobs` | Start a job. Body: `{source, name?, limit?, skip_videos?}` |
 | `GET` | `/api/jobs` | List jobs |
 | `GET` `PATCH` `DELETE` | `/api/jobs/{id}` | Status, rename (`{name}`), remove |
 | `GET` | `/api/jobs/{id}/stream` | Live events (SSE) |

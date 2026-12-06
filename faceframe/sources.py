@@ -6,7 +6,8 @@ import httpx
 
 DRIVE_FOLDER = re.compile(r"drive\.google\.com/(?:drive/(?:u/\d+/)?folders/|folderview\?id=|open\?id=)([\w-]{10,})")
 MEDIA_MIME = ("image/", "video/")
-MEDIA_EXT = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".mov", ".mp4", ".m4v", ".webm"}
+VIDEO_EXT = {".mov", ".mp4", ".m4v", ".webm"}
+MEDIA_EXT = {".jpg", ".jpeg", ".png", ".heic", ".webp"} | VIDEO_EXT
 
 def classify(source: str) -> tuple[str, str]:
     """-> ('local', abs_path) | ('drive', folder_id). Raises ValueError with a user-readable message."""
@@ -74,11 +75,11 @@ def drive_ids(folder_id: str) -> dict:
     import gdown
     return {f.path: f.id for f in gdown.download_folder(id=folder_id, skip_download=True, quiet=True) or []}
 
-def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None, workers: int = 6):
+def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None, workers: int = 6, skip_videos: bool = False):
     """No API key needed (gdown >= 6 lists the whole folder). List first, then download in parallel with telemetry."""
     import gdown
     listing = gdown.download_folder(id=folder_id, skip_download=True, quiet=True) or []
-    media = [f for f in listing if Path(f.path).suffix.lower() in MEDIA_EXT]
+    media = [f for f in listing if Path(f.path).suffix.lower() in (MEDIA_EXT - VIDEO_EXT if skip_videos else MEDIA_EXT)]
     if limit: media = media[:limit]
     tel.emit("fetch_plan", f"{len(media)} media files of {len(listing)} listed", files=len(media), listed=len(listing))
     if not media: raise RuntimeError("That Drive folder is empty or not shared publicly ('Anyone with the link').")

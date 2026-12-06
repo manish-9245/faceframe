@@ -75,7 +75,7 @@ async def create_job(req: Request):
     jid = time.strftime("%m%d-%H%M%S-") + uuid.uuid4().hex[:4]; d = JOBS / jid; d.mkdir()
     name = (body.get("name") or "").strip() or (Path(ref).name if kind == "local" else "Drive gallery")
     job = {"id": jid, "name": name, "source": src, "kind": kind, "status": "queued", "created": time.time(),
-           **({"limit": int(body["limit"])} if body.get("limit") else {})}
+           **({"limit": int(body["limit"])} if body.get("limit") else {}), **({"skip_videos": True} if body.get("skip_videos") else {})}
     (d / "job.json").write_text(json.dumps(job))
     out = open(d / "runner.log", "w")
     cmd = [sys.executable, "--run-pipeline", str(d)] if getattr(sys, "frozen", False) else [sys.executable, "-m", "faceframe.pipeline", str(d)]

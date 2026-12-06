@@ -136,15 +136,17 @@ def run(job_dir: Path):
             root = job_dir / "raw"; root.mkdir(exist_ok=True); tel.stage_start("fetch")
             key = settings.get("google_api_key") or os.environ.get("GOOGLE_API_KEY")
             if key:
-                files = sources.drive_list(ref, key, tel); tel.emit("fetch_plan", f"{len(files)} files", files=len(files), bytes=sum(int(f.get('size', 0)) for f in files))
+                files = sources.drive_list(ref, key, tel)
+                if job.get("skip_videos"): files = [f for f in files if Path(f.get("rel") or f.get("name", "")).suffix.lower() not in sources.VIDEO_EXT]
+                tel.emit("fetch_plan", f"{len(files)} files", files=len(files), bytes=sum(int(f.get('size', 0)) for f in files))
                 sources.drive_download(files, root, key, tel)
                 ids = {f["rel"]: f["id"] for f in files if "rel" in f and "id" in f}
             else:
-                ids = {f.path: f.id for f in sources.drive_fetch_gdown(ref, root, tel, limit=job.get("limit"))}
+                ids = {f.path: f.id for f in sources.drive_fetch_gdown(ref, root, tel, limit=job.get("limit"), skip_videos=bool(job.get("skip_videos")))}
             (job_dir / "drive_ids.json").write_text(json.dumps(ids))
             tel.stage_end()
         tel.stage_start("scan")
-        files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in IMG | VID and not p.name.startswith("."))
+        files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (IMG if job.get("skip_videos") else IMG | VID) and not p.name.startswith("."))
         if job.get("limit"):  # test hook: keep a mix of photos and videos
             n = int(job["limit"]); v = [p for p in files if p.suffix.lower() in VID][: n // 5]
             files = sorted([p for p in files if p.suffix.lower() in IMG][: n - len(v)] + v)

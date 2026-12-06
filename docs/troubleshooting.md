@@ -17,3 +17,5 @@
 **Browse does nothing.** The native picker is macOS only. Paste the path instead.
 
 **Where are the logs?** In the app: open a job and use the log viewer (filter, export). On disk: `~/.faceframe/jobs/<id>/events.jsonl` and `~/.faceframe/logs/server.jsonl`.
+
+**A Drive folder takes a long time at "fetch".** Face matching is quick; the wait is downloading. Folders with large videos (hundreds of MB each) are limited by your connection and Drive's throughput, and the ETA can only count files. Tick **Skip videos** under Options to use photos only, or download the folder yourself and use a local folder.

@@ -4,6 +4,11 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
+## 0.2.1
+
+- **Skip videos** option (Options on the first screen, or `skip_videos` in `POST /api/jobs`): photos only, much faster for Drive folders with large videos.
+- Drive downloads now resume. A dropped 800 MB video continues instead of restarting.
+
 ## 0.2.0
 
 - **Mac app.** A `.dmg` for Apple Silicon with its own icon and a native window. No Python or ffmpeg needed.
