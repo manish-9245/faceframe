@@ -411,7 +411,8 @@ def export(jid: str, person: str = "", split: bool = False, links: bool = False)
             for pid in targets:
                 pre = _SAFE.sub("_", byid[pid]["name"]) + f"-{pid}/" if split and pid is not None else ""
                 data, ms = sub(pid)
-                z.writestr(pre + "index.html", html); z.writestr(pre + "config.js", "window.FG_STATIC=true;\n")
+                z.writestr(pre + "index.html", html)
+                z.writestr(pre + "config.js", f"window.FG_STATIC=true;\nwindow.FG_DATA={json.dumps(data)};\n")   # data in a script: browsers block fetch() on file://, so the site opens by double-click
                 for f in [WEB / "app.css", WEB / "app.js", WEB / "mascot.js"]: z.write(f, pre + f.name); yield sink.take()
                 if links: files = sorted({x for p in idx["people"] if pid in (None, p["id"]) for x in (p["avatar"], *p.get("samples", []))})
                 elif ms is None: files = [f.relative_to(site).as_posix() for f in site.rglob("*") if f.is_file() and f.name != "index.json"]

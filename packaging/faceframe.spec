@@ -11,6 +11,6 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="faceframe", console=F
 coll = COLLECT(exe, a.binaries, a.datas, name="faceframe")
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="faceframe.app", icon=os.path.join(ROOT, "packaging/assets/faceframe.icns"), bundle_identifier="dev.buildwithmanish.faceframe",
-             info_plist={"CFBundleName": "faceframe", "CFBundleDisplayName": "faceframe", "CFBundleShortVersionString": "0.2.2", "NSHighResolutionCapable": True, "LSMinimumSystemVersion": "12.0",
+             info_plist={"CFBundleName": "faceframe", "CFBundleDisplayName": "faceframe", "CFBundleShortVersionString": "0.2.3", "NSHighResolutionCapable": True, "LSMinimumSystemVersion": "12.0",
                          "LSApplicationCategoryType": "public.app-category.photography", "NSHumanReadableCopyright": "MIT License. Made by Manish.",
                          "NSCameraUsageDescription": "faceframe uses the camera only when you tap Find me, to match your face against the gallery on this Mac."})

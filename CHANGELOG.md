@@ -4,6 +4,10 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
+## 0.2.3
+
+- **Exported sites open by double-click.** They failed with "Failed to fetch" when opened from disk (`file://`), because browsers block loading `index.json` there. The data now ships inside `config.js`, so no web server is needed to look at an export. Re-export galleries made with older versions.
+
 ## 0.2.2
 
 Bug-fix release.

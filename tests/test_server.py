@@ -76,3 +76,10 @@ def test_model_download_falls_back_to_the_mirror_and_installs(monkeypatch, tmp_p
         part.write_bytes(z.getvalue()); progress and progress(1, 1)
     monkeypatch.setattr(engine, "_fetch", fetch); engine.ensure_model()
     assert tried == engine.MODEL_URLS and engine.have_model()
+
+def test_exported_site_carries_its_data_so_it_opens_from_disk(client):
+    jid = make_gallery(2)
+    r = client.get(f"/api/g/{jid}/export"); assert r.status_code == 200
+    z = zipfile.ZipFile(io.BytesIO(r.content)); cfg = z.read("config.js").decode()
+    assert "window.FG_STATIC=true" in cfg and "window.FG_DATA=" in cfg
+    assert json.loads(cfg.split("window.FG_DATA=", 1)[1].rstrip(";\n"))["media"][0]["name"] == "0.jpg"

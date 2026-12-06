@@ -185,7 +185,7 @@ async function job(id) {
 async function gallery(id) {
   app.innerHTML = `<div class="wrap"><div class="skel" style="height:90px;margin-bottom:20px"></div><div class="skel" style="height:520px"></div></div>`;
   let D, people, byId; const setD = d => { D = d; people = d.people; byId = Object.fromEntries(people.map(p => [p.id, p])); };
-  const fetchD = () => api(STATIC ? "index.json" : `/api/g/${id}`);
+  const fetchD = () => STATIC && window.FG_DATA ? Promise.resolve(window.FG_DATA) : api(STATIC ? "index.json" : `/api/g/${id}`);
   try { setD(await fetchD()); } catch (e) { app.innerHTML = `<div class="wrap"><div class="empty">${Pip.html("sad", 72)}<div style="margin-top:6px">${esc(e.message)}. <a class="mut" href="/" data-l>Back to galleries</a></div></div></div>`; return; }
   document.title = `${D.title} | faceframe`;
   const U = p => /^https?:/.test(p) ? p : STATIC ? p : `/media/${id}/${p}`, ORIG = m => `/o/${id}/${m.id}`, DL = m => m.drive ? `https://drive.google.com/uc?export=download&id=${m.drive}` : STATIC ? U(m.view || m.thumb) : `/dl/${id}/${m.id}`, layer = $("#layer");

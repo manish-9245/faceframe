@@ -10,7 +10,7 @@ In a gallery:
 - **Export per person** downloads one zip with a standalone site per person (a good way to give each guest only their own photos).
 - Open a person, then **Export <name>'s site** for just that person.
 
-Or by URL: `/api/g/<job>/export`, `?person=<id>`, `?split=1`.
+An export opens straight from disk (double-click `index.html`), or upload the folder to any static host. Or by URL: `/api/g/<job>/export`, `?person=<id>`, `?split=1`.
 
 ### Link to Drive instead of copying photos (Drive galleries only)
 
