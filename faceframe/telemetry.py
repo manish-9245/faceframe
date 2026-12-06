@@ -6,6 +6,8 @@ from pathlib import Path
 class Telemetry:
     def __init__(self, job_dir: Path):
         self.path, self.seq, self.lock = Path(job_dir) / "events.jsonl", 0, threading.Lock()
+        try: self.seq = json.loads(self.path.read_text().rstrip("\n").rsplit("\n", 1)[-1])["seq"]   # continue numbering after a re-run, so clients don't drop "duplicate" events
+        except Exception: pass
         self.f = open(self.path, "a", buffering=1)
         self.stage, self.t0 = None, time.time()
         self.stage_t0: dict[str, float] = {}

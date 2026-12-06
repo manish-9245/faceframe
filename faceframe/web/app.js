@@ -83,12 +83,12 @@ async function home() {
   </section>
   <section class="rise" style="--i:3"><div class="list-h"><h2>Your galleries</h2><span class="hint" id="cnt"></span></div><div id="list">${[1, 2, 3].map(() => '<div class="skel" style="height:96px;margin-bottom:10px"></div>').join("")}</div></section></div></div>`;
   const host = $("#hp"), pip = host.querySelector(".pip"); pip.dataset.canNap = 1;
-  setTimeout(() => Pip.say(host, "Hi, I'm Pip. Paste a folder and I'll sort the faces."), 500);
+  setTimeout(() => Pip.say(host, "Hi, I'm Pip. Paste a Drive link and I'll sort the faces."), 500);
   const src = $("#src"), kind = $("#kind"), go_ = $("#go"); let lastOk = null;
   src.onfocus = () => { if (!src.value) { Pip.mood(pip, "curious"); Pip.say(host, "Paste a Drive link, or pick a local folder."); } };
   src.onblur = () => { if (!src.value) Pip.mood(pip, "idle"); };
   src.oninput = () => { const c = classify(src.value); go_.disabled = !c?.ok; src.classList.remove("bad");
-    kind.className = "kind hint" + (c && !c.ok ? " err" : ""); kind.innerHTML = c ? `${c.ic === "google-drive-logo" ? GD(16) : c.ic ? icon(c.ic) : ""}${esc(c.label)}` : "In Finder, select a folder and press Option + Command + C to copy its path.";
+    kind.className = "kind hint" + (c && !c.ok ? " err" : ""); kind.innerHTML = c ? `${c.ic === "google-drive-logo" ? GD(16) : c.ic ? icon(c.ic) : ""}${esc(c.label)}` : "Shared in Drive as \"Anyone with the link\". Have a folder on disk instead? Use Local folder.";
     if (!c) { Pip.mood(pip, "curious"); Pip.say(host, "Paste a Drive link, or pick a local folder."); lastOk = null; }
     else if (c.ok && lastOk !== true) { Pip.mood(pip, "happy"); Pip.say(host, c.ic === "folder-simple" ? "Found a folder path. Hit build." : "That's a Drive folder. Hit build."); lastOk = true; }
     else if (!c.ok && lastOk !== false) { Pip.mood(pip, "curious"); Pip.say(host, "That doesn't look like a folder yet."); lastOk = false; } };
@@ -118,7 +118,7 @@ async function home() {
 }
 
 /* ---------- job dashboard ---------- */
-const STAGES = ["resolve", "fetch", "scan", "extract", "cluster", "finalize"];
+const STAGES = ["resolve", "model", "fetch", "scan", "extract", "cluster", "finalize"];
 async function job(id) {
   app.innerHTML = `<div class="wrap"><div class="jobhead rise"><div style="flex:1;min-width:260px"><h1 id="jn" title="Click to rename" style="cursor:text">Loading</h1><div class="src mono" id="js"></div></div><div id="ja" style="display:flex;gap:8px"></div></div>
   <div class="panel rail rise" style="--i:1" id="rail"></div>
@@ -150,7 +150,7 @@ async function job(id) {
     if (p.faces != null) countTo($("#k3"), p.faces); if (p.failed != null) $("#k4").textContent = p.failed;
     if (jobData?.status === "running" && p.rate && performance.now() - lastSay > 2500 && /extract|fetch/.test(jobData.stages.at(-1)?.name || "extract")) { lastSay = performance.now();
       Pip.say(jhost, jobData.stages.at(-1)?.name === "fetch" ? `Downloading ${p.rate.toFixed(1)} files a second.` : `Looking at ${p.rate.toFixed(1)} files a second.`); } };
-  const mood = j => { const st = j.stages.at(-1)?.name, line = { resolve: "Warming up.", scan: "Counting what's in there.", cluster: "Working out who is who.", finalize: "Almost there." }[st];
+  const mood = j => { const st = j.stages.at(-1)?.name, line = { resolve: "Warming up.", model: "Getting my eyes. First run only.", scan: "Counting what's in there.", cluster: "Working out who is who.", finalize: "Almost there." }[st];
     if (j.status === "running" || j.status === "queued") { sawRunning = true; Pip.mood(jpip, "scan"); if (line) Pip.say(jhost, line); }
     else if (j.status === "done") { Pip.mood(jpip, "happy"); Pip.say(jhost, "All sorted."); if (sawRunning) { Pip.burst(jpip); sawRunning = false; } }
     else if (j.status === "failed") { Pip.mood(jpip, "sad"); Pip.say(jhost, "Something broke. The logs have details."); }
@@ -159,10 +159,11 @@ async function job(id) {
     $("#jn").textContent = j.name; $("#js").textContent = j.source; $("#ph").textContent = `${j.status === "running" ? "Working" : j.status === "done" ? "Complete" : j.status}${j.error ? ": " + j.error : ""}`;
     $("#pbar").classList.toggle("live", j.status === "running");
     const by = Object.fromEntries(j.stages.map(s => [s.name, s]));
-    $("#rail").innerHTML = STAGES.filter(s => s !== "fetch" || j.kind === "drive").map(s => { const st = by[s]; const c = st ? st.status : "";
+    const shown = STAGES.filter(s => (s !== "fetch" || j.kind === "drive") && (s !== "model" || by.model));
+    $("#rail").innerHTML = shown.map(s => { const st = by[s]; const c = st ? st.status : "";
       return `<div class="stage ${c}"><div class="n">${s}</div><div class="t mono">${st ? (st.status === "running" ? "running" : fmt.t(st.secs)) : "waiting"}</div></div>`; }).join("");
-    $("#rail").style.gridTemplateColumns = `repeat(${j.kind === "drive" ? 6 : 5},1fr)`;
-    $("#ph").dataset.unit = j.stages.at(-1)?.name === "fetch" ? "downloaded" : "files"; if (j.progress) setProg(j.progress); mood(j);
+    $("#rail").style.gridTemplateColumns = `repeat(${shown.length},1fr)`;
+    $("#ph").dataset.unit = { fetch: "downloaded", model: "MB (face model, first run only)" }[j.stages.at(-1)?.name] || "files"; if (j.progress) setProg(j.progress); mood(j);
     $("#ja").innerHTML = j.status === "done" ? `<a class="btn primary" href="/g/${id}" data-l>Open gallery ${icon("arrow-right")}</a>`
       : ["running", "queued"].includes(j.status) ? `<button class="btn danger" id="cx">${icon("stop")} Cancel</button>` : `<button class="btn danger" id="rm">${icon("trash")} Remove</button>`;
     const cx = $("#cx"); if (cx) cx.onclick = async () => { await api(`/api/jobs/${id}/cancel`, { method: "POST" }); refresh(); };

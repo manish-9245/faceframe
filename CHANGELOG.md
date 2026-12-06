@@ -4,6 +4,21 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
+## 0.2.2
+
+Bug-fix release.
+
+- **First run no longer races.** The face model is downloaded once, before the workers start, with a progress bar and a Cloudflare mirror for networks that can't reach GitHub's download host. Before, four workers could download and unzip it at the same time and fail. The app no longer starts the 300 MB download silently at launch.
+- **Drive progress is accurate.** The file counter no longer stalls behind one large video, and partial downloads resume even if an older version left several partial files.
+- **Long videos are covered end to end.** Sampling now spreads over the whole clip instead of the first 80 seconds, and a stuck ffmpeg can no longer hang a job.
+- **Security.** The server rejects requests for other host names (DNS rebinding) and cross-site POSTs, so a web page you visit can't start or cancel scans.
+- Exporting a person renamed with non-English characters no longer fails.
+- Zip downloads ignore invalid ids and skip a missing original instead of breaking the file.
+- "Process only the first N files" shows a clear error for a non-number.
+- Quitting with Cmd+Q stops running scans. Selfie search on a gallery with no faces no longer errors.
+- Event numbers continue after a re-run, a path pasted with escaped spaces works, and the Drive listing skips unsupported file types.
+- Fixed leftover wording that still described folders first.
+
 ## 0.2.1
 
 - **Skip videos** option (Options on the first screen, or `skip_videos` in `POST /api/jobs`): photos only, much faster for Drive folders with large videos.

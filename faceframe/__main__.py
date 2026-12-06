@@ -1,5 +1,5 @@
 """`faceframe` / `python -m faceframe`: start the app. The packaged Mac app opens a native window; pip installs open your browser."""
-import argparse, multiprocessing, socket, sys, threading, time, webbrowser
+import argparse, atexit, multiprocessing, socket, sys, threading, time, webbrowser
 import uvicorn
 
 def _stop_running_jobs():
@@ -13,6 +13,7 @@ def _stop_running_jobs():
 def _window(url, srv):
     import webview
     webview.settings["ALLOW_DOWNLOADS"] = True
+    atexit.register(_stop_running_jobs)   # Cmd+Q and Dock > Quit skip the code after webview.start()
     webview.create_window("faceframe", url, width=1320, height=880, min_size=(940, 620), background_color="#0e0e10")
     webview.start()   # blocks until the window is closed
     _stop_running_jobs(); srv.should_exit = True
@@ -32,7 +33,9 @@ def main():
         with socket.socket() as t:
             if t.connect_ex(("127.0.0.1", a.port)) != 0: break
         a.port += 1
+    from . import server
     from .server import app
+    if a.host in ("127.0.0.1", "localhost", "::1"): server.ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
     srv = uvicorn.Server(uvicorn.Config(app, host=a.host, port=a.port, log_level="warning"))
     url = f"http://{'localhost' if a.host in ('127.0.0.1', '0.0.0.0') else a.host}:{a.port}"
     native = not a.no_open and not a.browser and (a.window or getattr(sys, "frozen", False))

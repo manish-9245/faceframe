@@ -11,7 +11,7 @@ MEDIA_EXT = {".jpg", ".jpeg", ".png", ".heic", ".webp"} | VIDEO_EXT
 
 def classify(source: str) -> tuple[str, str]:
     """-> ('local', abs_path) | ('drive', folder_id). Raises ValueError with a user-readable message."""
-    s = source.strip().strip("'\"")
+    s = source.strip().strip("'\"").replace("\\ ", " ")   # a path pasted with Terminal-style escaped spaces
     m = DRIVE_FOLDER.search(s)
     if m: return "drive", m.group(1)
     if "drive.google.com" in s or "docs.google.com" in s:
@@ -36,7 +36,7 @@ def drive_list(folder_id: str, api_key: str, tel) -> list[dict]:
                 j = r.json()
                 for f in j["files"]:
                     if f["mimeType"] == "application/vnd.google-apps.folder": stack.append((f"{prefix}{f['name']}/", f["id"]))
-                    elif f["mimeType"].startswith(MEDIA_MIME): out.append({**f, "rel": f"{prefix}{f['name']}"})
+                    elif f["mimeType"].startswith(MEDIA_MIME) and Path(f["name"]).suffix.lower() in MEDIA_EXT: out.append({**f, "rel": f"{prefix}{f['name']}"})
                 token = j.get("nextPageToken")
                 if not token: break
             tel.emit("fetch_list", f"listed {len(out)} media files", found=len(out))
@@ -88,6 +88,9 @@ def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None,
     def one(f):
         p = dest / f.path; p.parent.mkdir(parents=True, exist_ok=True)
         if p.exists() and p.stat().st_size > 0: return p.stat().st_size
+        # gdown resumes only when exactly one partial file exists; older versions left one per retry. Keep the largest.
+        parts = sorted((x for x in p.parent.glob(p.name + "*.part") if len(x.name) == len(p.name) + 13), key=lambda x: x.stat().st_size)
+        for x in parts[:-1]: x.unlink(missing_ok=True)
         for attempt in range(4):
             try:
                 out = gdown.download(id=f.id, output=str(p), quiet=True, resume=True)   # resume: a dropped 800 MB video continues, not restarts

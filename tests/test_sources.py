@@ -24,3 +24,7 @@ def test_drive_linked_export(tmp_path):
     assert out["people"][0]["count"] == 1
     (tmp_path / "job.json").write_text(json.dumps({"kind": "local"}))
     with pytest.raises(HTTPException): server.drive_linked(tmp_path, idx)
+
+def test_terminal_escaped_spaces_in_a_pasted_path(tmp_path):
+    d = tmp_path / "My Photos"; d.mkdir()
+    assert classify(str(d).replace(" ", "\\ "))[0] == "local"

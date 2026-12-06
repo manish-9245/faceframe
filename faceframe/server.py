@@ -3,9 +3,10 @@ Jobs (onboarding), live telemetry (SSE), logs, system stats, and the gallery API
 import asyncio, io, json, os, re, shutil, subprocess, sys, threading, time, uuid, zipfile
 from collections import defaultdict, deque
 from pathlib import Path
+from urllib.parse import quote, urlparse
 import numpy as np, psutil
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from . import sources
 from .config import HOME   # jobs, logs, settings live here
@@ -16,6 +17,21 @@ JOBS.mkdir(parents=True, exist_ok=True); DATA.mkdir(exist_ok=True)
 SETTINGS = DATA / "settings.json"
 MATCH_SIM = 0.40
 app = FastAPI(title="faceframe")
+
+# ---------- cross-site protection ----------
+ALLOWED_HOSTS = None   # set to a set of host names when listening on this machine only (see __main__); None = no restriction (Docker)
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    """The server only listens on this machine, but a web page you visit can still reach it: cross-site form posts, and DNS rebinding.
+    Reject requests for another host name, and state-changing requests that come from another origin."""
+    host = request.headers.get("host", "")
+    if ALLOWED_HOSTS is not None and host.rsplit(":", 1)[0].strip("[]") not in ALLOWED_HOSTS:
+        return JSONResponse({"detail": "unexpected host"}, status_code=403)
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and origin and urlparse(origin).netloc != host:
+        return JSONResponse({"detail": "cross-origin request blocked"}, status_code=403)
+    return await call_next(request)
 
 # ---------- request telemetry ----------
 REQ = defaultdict(lambda: deque(maxlen=500)); REQ_COUNT = defaultdict(int); STARTED = time.time()
@@ -52,7 +68,7 @@ def get_settings(): return {"has_google_api_key": bool(read_settings().get("goog
 @app.put("/api/settings")
 async def put_settings(req: Request):
     body = await req.json(); s = read_settings()
-    if "google_api_key" in body: s["google_api_key"] = body["google_api_key"].strip() or None
+    if "google_api_key" in body: s["google_api_key"] = str(body["google_api_key"] or "").strip() or None
     SETTINGS.write_text(json.dumps(s)); SETTINGS.chmod(0o600); return get_settings()
 
 # ---------- jobs ----------
@@ -72,15 +88,18 @@ async def create_job(req: Request):
     body = await req.json(); src = (body.get("source") or "").strip()
     try: kind, ref = sources.classify(src)
     except ValueError as e: raise HTTPException(400, str(e))
+    try: limit = int(body["limit"]) if body.get("limit") else None
+    except (TypeError, ValueError): raise HTTPException(400, "'Process only the first N files' must be a whole number")
+    if limit is not None and limit < 1: raise HTTPException(400, "'Process only the first N files' must be at least 1")
     jid = time.strftime("%m%d-%H%M%S-") + uuid.uuid4().hex[:4]; d = JOBS / jid; d.mkdir()
     name = (body.get("name") or "").strip() or (Path(ref).name if kind == "local" else "Drive gallery")
     job = {"id": jid, "name": name, "source": src, "kind": kind, "status": "queued", "created": time.time(),
-           **({"limit": int(body["limit"])} if body.get("limit") else {}), **({"skip_videos": True} if body.get("skip_videos") else {})}
+           **({"limit": limit} if limit else {}), **({"skip_videos": True} if body.get("skip_videos") else {})}
     (d / "job.json").write_text(json.dumps(job))
     out = open(d / "runner.log", "w")
     cmd = [sys.executable, "--run-pipeline", str(d)] if getattr(sys, "frozen", False) else [sys.executable, "-m", "faceframe.pipeline", str(d)]
     p = subprocess.Popen(cmd, cwd=HOME, env={**os.environ, "PYTHONPATH": str(Path(__file__).parent.parent)}, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
-    job["pid"] = p.pid; (d / "job.json").write_text(json.dumps(job))
+    job = json.loads((d / "job.json").read_text()); job["pid"] = p.pid; (d / "job.json").write_text(json.dumps(job))   # re-read: the job may already have updated its own status
     return job
 
 @app.get("/api/jobs")
@@ -188,6 +207,11 @@ def g_original(jid: str, mid: int): return FileResponse(original(gallery(jid), m
 def g_download(jid: str, mid: int):
     f = original(gallery(jid), mid); return FileResponse(f, filename=f.name, content_disposition_type="attachment")
 
+def _attachment(name: str, ext: str = "zip") -> str:
+    """Content-Disposition that survives non-ASCII names (people can be renamed to anything)."""
+    plain = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "gallery"
+    return f"attachment; filename=\"{plain}.{ext}\"; filename*=UTF-8''{quote(name)}.{ext}"
+
 class _Sink:
     def __init__(self): self.buf, self.pos = bytearray(), 0
     def write(self, b): self.buf += b; self.pos += len(b); return len(b)
@@ -199,7 +223,8 @@ class _Sink:
 def g_zip(jid: str, person: int | None = None, ids: str = "", kind: str = "original"):
     """Streamed zip (no temp file, constant memory). kind=original|view."""
     d = gallery(jid); idx = index_of(d)
-    if ids: sel = [int(i) for i in ids.split(",") if i.isdigit()]
+    n = len(idx["media"])
+    if ids: sel = [i for i in (int(x) for x in ids.split(",") if x.isdigit()) if i < n]
     elif person is not None: sel = [m["id"] for m in idx["media"] if person in m["people"]]
     else: sel = [m["id"] for m in idx["media"]]
     if not sel: raise HTTPException(404, "nothing to zip")
@@ -208,7 +233,8 @@ def g_zip(jid: str, person: int | None = None, ids: str = "", kind: str = "origi
         with zipfile.ZipFile(sink, "w", zipfile.ZIP_STORED) as z:   # photos/videos are already compressed
             for mid in sel:
                 m = idx["media"][mid]
-                src = d / "site" / m["view"] if (kind == "view" and m["view"]) else original(d, mid)
+                try: src = d / "site" / m["view"] if (kind == "view" and m["view"]) else original(d, mid)
+                except HTTPException: continue   # original is gone (e.g. a drive was unplugged): skip it, keep the rest of the zip
                 name = Path(m["name"]).name
                 if name in seen: name = f"{mid}_{name}"
                 seen.add(name)
@@ -300,8 +326,9 @@ def face_app():
     with _fa_lock:
         if _fa is None:
             from insightface.app import FaceAnalysis
-            from .engine import providers
-            _fa = FaceAnalysis(name="buffalo_l", providers=providers(), allowed_modules=["detection", "recognition"])
+            from .engine import MODEL_ROOT, ensure_model, providers
+            ensure_model()
+            _fa = FaceAnalysis(name="buffalo_l", root=str(MODEL_ROOT), providers=providers(), allowed_modules=["detection", "recognition"])
             _fa.prepare(ctx_id=0, det_size=(640, 640))
     return _fa
 
@@ -317,6 +344,7 @@ async def match(jid: str, file: UploadFile = File(...)):
     if not faces: return {"found": False, "msg": "No face detected. Try a clearer, front-facing photo."}
     f = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))
     E = np.load(d / "data" / "faces.npy").astype(np.float32); fm = np.array(json.loads((d / "data" / "meta.json").read_text())["face_media"])
+    if not len(E): return {"found": True, "person": None, "media": [], "top_sim": 0, "ms": round((time.time() - t0) * 1000)}
     sims = E @ f.normed_embedding
     best = {}
     for s, m in zip(sims, fm):
@@ -393,11 +421,12 @@ def export(jid: str, person: str = "", split: bool = False, links: bool = False)
                     if (site / rel).is_file(): z.write(site / rel, pre + rel); yield sink.take()
         yield sink.take()
     name = "gallery-sites-by-person" if split else f"gallery-{byid[int(person)]['name'].replace(' ', '-')}" if person else "gallery-site"
-    return StreamingResponse(gen(), media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
+    return StreamingResponse(gen(), media_type="application/zip", headers={"Content-Disposition": _attachment(name)})
 
 @app.on_event("startup")
 def warm():  # load the selfie-match model in the background so the first match isn't a 5s stall
-    threading.Thread(target=face_app, daemon=True).start()
+    from .engine import have_model
+    if have_model(): threading.Thread(target=face_app, daemon=True).start()   # never start the 300 MB first-run download silently: the job shows its progress
 
 # ---------- web ----------
 app.mount("/static", StaticFiles(directory=WEB), name="static")

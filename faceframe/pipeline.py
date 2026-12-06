@@ -1,7 +1,7 @@
 """Job pipeline. Run as: python -m fg.pipeline <job_dir>            (full run; spawned by the server, killable as a process group)
                        python -m fg.pipeline <job_dir> --recluster  (re-run only clustering from saved embeddings; resets manual edits)
 Stages: resolve -> fetch (drive only) -> scan -> extract -> cluster -> finalize."""
-import json, os, shutil, subprocess, sys, tempfile, time, traceback
+import json, os, re, shutil, subprocess, sys, tempfile, time, traceback
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
@@ -21,8 +21,8 @@ def init_worker(job_dir):
     global _app
     try:
         from insightface.app import FaceAnalysis
-        from .engine import providers
-        _app = FaceAnalysis(name="buffalo_l", providers=providers(),
+        from .engine import MODEL_ROOT, providers
+        _app = FaceAnalysis(name="buffalo_l", root=str(MODEL_ROOT), providers=providers(),
                             allowed_modules=["detection", "recognition"])
         _app.prepare(ctx_id=0, det_size=DET_SIZE)
     except Exception:
@@ -57,6 +57,14 @@ def find(im, frame, mid, data, out):
         out.append({"crop": name, "frame": f"{mid}:{frame}", "e": f.normed_embedding.astype(np.float32), "det": float(f.det_score),
                     "px": int(min(w, h)), "yaw": round(yaw, 3), "pitch": round(pitch, 3), "norm": round(norm, 2), "sharp": round(sharp, 1), "edge": bool(edge)})
 
+def video_fps(p) -> str:
+    """Sample rate that spreads VIDEO_MAX_FRAMES over the whole clip: a long video is covered end to end, not just its first 80 seconds."""
+    try:
+        err = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p)], capture_output=True, text=True, timeout=60).stderr
+        h, m, s = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", err).groups()
+        return f"{min(float(VIDEO_FPS), VIDEO_MAX_FRAMES / max(int(h) * 3600 + int(m) * 60 + float(s), 1)):.5f}"
+    except Exception: return VIDEO_FPS
+
 def process(job):
     mid, path, site, data = job; p, t0, site, data = Path(path), time.time(), Path(site), Path(data)
     try:
@@ -69,15 +77,15 @@ def process(job):
             kind = "video"
             with tempfile.TemporaryDirectory() as td:
                 cmd = ["ffmpeg", "-v", "error", "-hwaccel", "videotoolbox", "-i", str(p),
-                       "-vf", f"fps={VIDEO_FPS},scale='min(1280,iw)':-2", "-frames:v", str(VIDEO_MAX_FRAMES), "-strict", "unofficial", f"{td}/%03d.jpg"]
-                r = subprocess.run(cmd, capture_output=True, text=True); hw = "videotoolbox"
+                       "-vf", f"fps={video_fps(p)},scale='min(1280,iw)':-2", "-frames:v", str(VIDEO_MAX_FRAMES), "-strict", "unofficial", f"{td}/%03d.jpg"]
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=900); hw = "videotoolbox"
                 frames = sorted(Path(td).glob("*.jpg"))
                 if not frames:
-                    hw = "software"; r = subprocess.run([c for c in cmd if c not in ("-hwaccel", "videotoolbox")], capture_output=True, text=True)
+                    hw = "software"; r = subprocess.run([c for c in cmd if c not in ("-hwaccel", "videotoolbox")], capture_output=True, text=True, timeout=900)
                     frames = sorted(Path(td).glob("*.jpg"))
                 if not frames:  # clips shorter than the sample interval yield nothing: grab the first frame
                     hw = "single-frame"
-                    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-strict", "unofficial", f"{td}/001.jpg"], capture_output=True, text=True)
+                    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-strict", "unofficial", f"{td}/001.jpg"], capture_output=True, text=True, timeout=300)
                     frames = sorted(Path(td).glob("*.jpg"))
                 if not frames: raise RuntimeError(f"ffmpeg produced no frames: {r.stderr.strip()[:300]}")
                 frames_n = len(frames); first = load(frames[0]); w, h = first.size
@@ -157,6 +165,13 @@ def run(job_dir: Path):
         shutil.rmtree(site, ignore_errors=True); shutil.rmtree(data, ignore_errors=True)
         for d in ("thumbs", "view"): (site / d).mkdir(parents=True)
         (data / "crops").mkdir(parents=True)
+        from .engine import ensure_model, have_model
+        if not have_model():   # first run: download once here, not in four workers at the same time
+            tel.stage_start("model"); last = [0.0]
+            def prog(done, total):
+                if time.time() - last[0] > 1.5 or done == total:
+                    last[0] = time.time(); tel.emit("progress", f"face model {done // 1_000_000}/{total // 1_000_000} MB", done=done // 1_000_000, total=max(total // 1_000_000, 1))
+            ensure_model(prog); tel.stage_end()
         workers = int(job.get("workers", 4)); tel.stage_start("extract", workers=workers)
         results, failed, t0, nfaces = [], 0, time.time(), 0
         with Pool(workers, initializer=init_worker, initargs=(str(job_dir),)) as pool:
