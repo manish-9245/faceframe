@@ -6,6 +6,12 @@
 
 **Paste the Google Drive link your photographer shared. Everyone finds their own photos.**
 
+<a href="https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg"><img src="packaging/assets/icon-1024.png" alt="faceframe app icon" width="96"></a>
+
+### [Download for Mac](https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg)
+
+Free, open source, Apple Silicon, macOS 12+. A normal app: no Python, no terminal, no ffmpeg.
+
 Runs entirely on your machine. No account, no upload, no API key.
 
 [Website](https://faceframe.buildwithmanish.com) · [Quick start](#quick-start) · [How it works](docs/how-it-works.md) · [Deploy a gallery](docs/deploy.md) · [Contributing](CONTRIBUTING.md)
@@ -38,7 +44,15 @@ Photographers and videographers deliver events as one Google Drive folder with t
 
 ## Quick start
 
-You need Python 3.10 or newer and `ffmpeg` (for videos). On macOS: `brew install python ffmpeg`.
+**Mac app (easiest)**
+
+1. [Download faceframe-macos-arm64.dmg](https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg) and drag **faceframe** into Applications.
+2. First launch only: **right-click faceframe, choose Open, then Open again.** macOS asks because the app is not notarized yet (that needs a paid Apple developer account).
+3. Paste a Google Drive link and press **Build gallery**. The first run downloads the face model (about 300 MB) once.
+
+Intel Mac, Windows or Linux? Use one of the options below.
+
+**Terminal or from source.** You need Python 3.10 or newer (ffmpeg is bundled). On macOS: `brew install python`.
 
 **One line**
 

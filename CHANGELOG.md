@@ -4,6 +4,13 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
+## 0.2.0
+
+- **Mac app.** A `.dmg` for Apple Silicon with its own icon and a native window. No Python or ffmpeg needed.
+- ffmpeg is now bundled (`imageio-ffmpeg`), so videos work without installing it.
+- The app picks the next free port if 8000 is taken.
+- Cancelling a job stops its whole process tree.
+
 - **Link to Drive export** for Google Drive galleries: the exported site links to and renders files from Drive instead of copying photos (`?links=1`).
 
 ## 0.1.0

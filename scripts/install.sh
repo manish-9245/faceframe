@@ -10,7 +10,6 @@ for c in python3.13 python3.12 python3.11 python3.10 python3; do
   if command -v "$c" >/dev/null && "$c" -c 'import sys; sys.exit(sys.version_info < (3,10))' 2>/dev/null; then PY="$c"; break; fi
 done
 [ -n "$PY" ] || die "Python 3.10+ is required. On macOS: brew install python"
-command -v ffmpeg >/dev/null || say "ffmpeg not found: photos will work, videos need it. macOS: brew install ffmpeg"
 
 if command -v pipx >/dev/null; then
   say "Installing with pipx"; pipx install --force --python "$PY" "$REPO"

@@ -1,10 +1,12 @@
 # faceframe
 
-> faceframe is a free, open-source (MIT) tool that sorts a folder of photos and videos by face. Point it at a local folder or a public Google Drive link and it builds a gallery grouped by person that you can browse, download by person, and export as a static website. It runs entirely on your own machine (best on Apple Silicon Macs) and never uploads your photos.
+> faceframe is a free, open-source (MIT) Mac app that sorts photos and videos by face. Paste a public Google Drive folder link (how photographers and videographers usually deliver an event) or pick a local folder, and it builds a gallery grouped by person that guests can browse, find themselves in with a selfie, download by person, and export as a static website. It runs entirely on your own Mac (Apple Silicon) and never uploads your photos. Also runs from the terminal or Docker.
 
 Creator: Manish (https://github.com/manish-9245). Source: https://github.com/manish-9245/faceframe. Site: https://faceframe.buildwithmanish.com/
 
 ## Use it
+- [Download the Mac app (.dmg, Apple Silicon, macOS 12+)](https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg): drag to Applications, right-click Open the first time (not yet notarized). No Python or ffmpeg needed.
+- [All releases](https://github.com/manish-9245/faceframe/releases)
 - [Install and quick start](https://github.com/manish-9245/faceframe#quick-start): one-line installer, from source with `make run`, or Docker
 - [Website and demo video](https://faceframe.buildwithmanish.com/): what it does in 42 seconds
 

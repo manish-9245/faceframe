@@ -14,7 +14,7 @@ Yes. Paste a public Google Drive folder link (shared as Anyone with the link). N
 
 ## What do I need to run it?
 
-Python 3.10 or newer and ffmpeg (for videos). It is fastest on Apple Silicon Macs, where it uses the Neural Engine through CoreML. It also falls back to CUDA or plain CPU. Install with one command or run it with Docker.
+On a Mac, nothing: download the app. To run from the terminal, Python 3.10 or newer (ffmpeg is bundled). It is fastest on Apple Silicon Macs, where it uses the Neural Engine through CoreML. It also falls back to CUDA or plain CPU. Install with one command or run it with Docker.
 
 ## How fast is it?
 
@@ -44,3 +44,11 @@ Google Photos groups faces but needs your photos uploaded to Google. digiKam is 
 ## Can an export link to Google Drive instead of copying my photos?
 
 Yes, for galleries built from a Google Drive folder. Choose "Link to Drive" next to the export buttons. The exported site is tiny and loads thumbnails, full-size images and downloads from Drive, so the folder has to stay shared with "anyone with the link". Galleries built from a local folder always copy the photos.
+
+## Is there a Mac app?
+
+Yes. [Download faceframe-macos-arm64.dmg](https://github.com/manish-9245/faceframe/releases/latest/download/faceframe-macos-arm64.dmg) for Apple Silicon Macs (macOS 12 or later), drag it to Applications, and open it. It runs in its own window and includes everything it needs.
+
+## macOS says faceframe is from an unidentified developer. Is that safe?
+
+The app is open source and not notarized by Apple yet, because notarization needs a paid developer account. The first time, right-click faceframe in Applications, choose **Open**, then click **Open**. You can read or build the code yourself from this repository. After the first launch it opens normally.

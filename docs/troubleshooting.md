@@ -4,7 +4,9 @@
 
 **The first run is slow to start.** The face model (about 300 MB) downloads once to `~/.insightface`.
 
-**Videos produce no faces.** Install `ffmpeg` (`brew install ffmpeg`). Check the job's logs for `ffmpeg` warnings.
+**Videos produce no faces.** ffmpeg is bundled, so check the job's logs for `ffmpeg` warnings (a corrupt or unsupported file is skipped and listed there).
+
+**macOS says the app "can't be opened because Apple cannot check it for malicious software".** Right-click faceframe in Applications, choose Open, then Open. This is needed once because the app is not notarized yet.
 
 **Drive folder: "Cannot retrieve the public link".** The file is not shared publicly, or Google is rate limiting. Set the folder to *Anyone with the link*, retry later, or add a Google API key in `~/.faceframe/data/settings.json` (`{"google_api_key": "..."}`).
 
