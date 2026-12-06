@@ -4,7 +4,7 @@
 
 ### Open-source, offline photo organizer that sorts photos and videos by face
 
-**Point it at a folder or a public Google Drive link. Get a fast, private gallery sorted by face.**
+**Paste the Google Drive link your photographer shared. Everyone finds their own photos.**
 
 Runs entirely on your machine. No account, no upload, no API key.
 
@@ -20,11 +20,11 @@ Runs entirely on your machine. No account, no upload, no API key.
 
 **faceframe** is a free, MIT-licensed tool that groups the photos and videos in a folder or a public Google Drive link by the people in them. It uses InsightFace (SCRFD + ArcFace) face recognition on your own machine, so nothing is uploaded, and it produces a gallery you can browse, download by person, and export as a static website. It is built for event photos: weddings, festivals, reunions, trips.
 
-Weddings, festivals, reunions, trips: a thousand photos and videos in one folder, and everyone wants only the ones they are in. faceframe finds every face, groups them by person, and gives you a gallery you can browse, download by person, and share as a static website.
+Photographers and videographers deliver events as one Google Drive folder with thousands of files, and every guest wants only the ones they are in (weddings, festivals, reunions, trips). faceframe finds every face, groups them by person, and gives you a gallery you can browse, download by person, and share as a static website.
 
 ## Features
 
-- **Two inputs, zero setup.** A folder on disk (with a native Browse button) or a public Google Drive folder link. No Google API key needed.
+- **Built for Google Drive.** Paste a public Drive folder link, no sign-in or API key. A local folder on disk also works (optional, with a native picker).
 - **Sorted by face, with guardrails.** InsightFace (SCRFD + ArcFace) embeddings, HDBSCAN clustering, and a quality gate, same-frame veto and review queue to stop one person being split into two groups. [Details](docs/how-it-works.md).
 - **Photos and videos.** Videos are sampled frame by frame, and a video appears under every person found in it.
 - **Find me.** Upload a selfie or use the live camera to see every photo you are in.

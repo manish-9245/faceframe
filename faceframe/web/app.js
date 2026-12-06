@@ -67,12 +67,12 @@ async function home() {
   <section>
     <div class="hero-pip rise" style="--i:0"><span class="pip-host" id="hp">${Pip.html("idle", 104)}</span></div>
     <h1 class="rise" style="--i:1">Drop in a folder. Get a gallery <em>sorted by face.</em></h1>
-    <p class="lede rise" style="--i:2">Paste a folder path or a public Google Drive link. Everything else runs on this Mac.</p>
+    <p class="lede rise" style="--i:2">Paste the Google Drive link your photographer shared. Faces are matched on this Mac. A local folder works too.</p>
     <form class="panel onboard rise" style="--i:3" id="f" autocomplete="off">
       <div class="field"><label for="src">Source</label>
-        <div class="srcrow"><input class="input" id="src" placeholder="/Volumes/Drive/event-photos  or  https://drive.google.com/drive/folders/..." spellcheck="false" autofocus>
-        <button type="button" class="btn" id="br">${icon("folder-open")} Browse</button><button type="button" class="btn" id="gdb" title="Paste a public Google Drive folder link">${GD(16)} Drive</button><button class="btn primary" id="go" disabled>Build gallery ${icon("arrow-right")}</button></div></div>
-      <div class="kind hint" id="kind">In Finder, select a folder and press Option + Command + C to copy its path.</div>
+        <div class="srcrow"><input class="input" id="src" placeholder="Paste a Google Drive folder link  https://drive.google.com/drive/folders/..." spellcheck="false" autofocus>
+        <button type="button" class="btn" id="gdb" title="Paste a public Google Drive folder link">${GD(16)} Drive</button><button type="button" class="btn ghost" id="br" title="Use a folder on this Mac instead">${icon("folder-open")} Local folder</button><button class="btn primary" id="go" disabled>Build gallery ${icon("arrow-right")}</button></div></div>
+      <div class="kind hint" id="kind">Shared in Drive as "Anyone with the link". Have a folder on disk instead? Use Local folder.</div>
       <details class="opts"><summary>${icon("sliders-horizontal")} Options</summary>
         <div class="grid2"><div class="field"><label for="nm">Gallery name</label><input class="input" id="nm" placeholder="Taken from the folder name"></div>
         <div class="field"><label for="lim">Process only the first N files</label><input class="input" id="lim" inputmode="numeric" placeholder="All files"></div></div>
@@ -84,11 +84,11 @@ async function home() {
   const host = $("#hp"), pip = host.querySelector(".pip"); pip.dataset.canNap = 1;
   setTimeout(() => Pip.say(host, "Hi, I'm Pip. Paste a folder and I'll sort the faces."), 500);
   const src = $("#src"), kind = $("#kind"), go_ = $("#go"); let lastOk = null;
-  src.onfocus = () => { if (!src.value) { Pip.mood(pip, "curious"); Pip.say(host, "Local path or Drive link, either works."); } };
+  src.onfocus = () => { if (!src.value) { Pip.mood(pip, "curious"); Pip.say(host, "Paste a Drive link, or pick a local folder."); } };
   src.onblur = () => { if (!src.value) Pip.mood(pip, "idle"); };
   src.oninput = () => { const c = classify(src.value); go_.disabled = !c?.ok; src.classList.remove("bad");
     kind.className = "kind hint" + (c && !c.ok ? " err" : ""); kind.innerHTML = c ? `${c.ic === "google-drive-logo" ? GD(16) : c.ic ? icon(c.ic) : ""}${esc(c.label)}` : "In Finder, select a folder and press Option + Command + C to copy its path.";
-    if (!c) { Pip.mood(pip, "curious"); Pip.say(host, "Local path or Drive link, either works."); lastOk = null; }
+    if (!c) { Pip.mood(pip, "curious"); Pip.say(host, "Paste a Drive link, or pick a local folder."); lastOk = null; }
     else if (c.ok && lastOk !== true) { Pip.mood(pip, "happy"); Pip.say(host, c.ic === "folder-simple" ? "Found a folder path. Hit build." : "That's a Drive folder. Hit build."); lastOk = true; }
     else if (!c.ok && lastOk !== false) { Pip.mood(pip, "curious"); Pip.say(host, "That doesn't look like a folder yet."); lastOk = false; } };
   $("#gdb").onclick = () => { src.focus(); Pip.mood(pip, "curious"); Pip.say(host, "Paste a public Drive folder link. It must be shared as anyone with the link."); };
