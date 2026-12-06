@@ -40,3 +40,7 @@ Yes. It is released under the MIT license, so you can use, change and share it f
 
 Google Photos groups faces but needs your photos uploaded to Google. digiKam is a full desktop photo manager. faceframe is a small, local tool for one job: turn a folder or Drive link into a face-sorted gallery you can hand to other people as a static site.
 
+
+## Can an export link to Google Drive instead of copying my photos?
+
+Yes, for galleries built from a Google Drive folder. Choose "Link to Drive" next to the export buttons. The exported site is tiny and loads thumbnails, full-size images and downloads from Drive, so the folder has to stay shared with "anyone with the link". Galleries built from a local folder always copy the photos.

@@ -138,8 +138,10 @@ def run(job_dir: Path):
             if key:
                 files = sources.drive_list(ref, key, tel); tel.emit("fetch_plan", f"{len(files)} files", files=len(files), bytes=sum(int(f.get('size', 0)) for f in files))
                 sources.drive_download(files, root, key, tel)
+                ids = {f["rel"]: f["id"] for f in files if "rel" in f and "id" in f}
             else:
-                sources.drive_fetch_gdown(ref, root, tel, limit=job.get("limit"))
+                ids = {f.path: f.id for f in sources.drive_fetch_gdown(ref, root, tel, limit=job.get("limit"))}
+            (job_dir / "drive_ids.json").write_text(json.dumps(ids))
             tel.stage_end()
         tel.stage_start("scan")
         files = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in IMG | VID and not p.name.startswith("."))

@@ -12,6 +12,12 @@ In a gallery:
 
 Or by URL: `/api/g/<job>/export`, `?person=<id>`, `?split=1`.
 
+### Link to Drive instead of copying photos (Drive galleries only)
+
+For a gallery built from a Google Drive folder, switch the header toggle from **Copy photos** to **Link to Drive** (or add `&links=1`). The exported site then holds only the index and face avatars (a few MB for thousands of photos). Thumbnails, full-size views and downloads load straight from Google Drive.
+
+Trade-offs: the folder must stay shared as "anyone with the link"; Drive may throttle heavy traffic; videos play in Drive's embedded player; very large files can hit Drive's virus-scan page on download. Local-folder galleries always copy.
+
 Unzip, and any static host will serve it. Test locally with `python3 -m http.server` inside the folder.
 
 ## Cloudflare Pages

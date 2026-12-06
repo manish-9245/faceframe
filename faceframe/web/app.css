@@ -242,3 +242,4 @@ details.opts[open] summary{margin-bottom:12px} details.opts .grid2{display:grid;
 .gal .gren{opacity:0;transition:opacity .2s} .gal:hover .gren,.gal .gren:focus-visible{opacity:1}
 .gal{grid-template-columns:96px 1fr auto auto}
 .foot{text-align:center;color:var(--mut);font-size:12.5px;padding:36px 16px 28px} .foot a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px} .foot a:hover{text-decoration-color:var(--accent)}
+.lb iframe{width:min(92vw,1200px);height:min(78dvh,700px);border:0;border-radius:var(--r);background:#000;display:block}

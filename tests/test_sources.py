@@ -9,3 +9,18 @@ def test_local_path(tmp_path):
 
 def test_garbage_is_rejected_with_a_readable_message():
     with pytest.raises(ValueError, match=r"\w"): classify("/definitely/not/here")
+
+def test_drive_linked_export(tmp_path):
+    import json, pytest
+    from fastapi import HTTPException
+    from faceframe import server
+    (tmp_path / "job.json").write_text(json.dumps({"kind": "drive", "source": "x"}))
+    (tmp_path / "drive_ids.json").write_text(json.dumps({"a.jpg": "ID1"}))
+    idx = {"media": [{"rel": "a.jpg", "type": "image", "people": [1]}, {"rel": "b.jpg", "type": "image", "people": [1]}],
+           "people": [{"id": 1, "count": 2}]}
+    out = server.drive_linked(tmp_path, idx)
+    assert out["linked"] and out["unlinked"] == 1
+    assert out["media"][0]["thumb"].startswith("https://drive.google.com/thumbnail?id=ID1")
+    assert out["people"][0]["count"] == 1
+    (tmp_path / "job.json").write_text(json.dumps({"kind": "local"}))
+    with pytest.raises(HTTPException): server.drive_linked(tmp_path, idx)

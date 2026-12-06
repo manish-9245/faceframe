@@ -16,5 +16,5 @@ The UI is a thin client over this API. Interactive docs are at `/docs` when the 
 | `POST` | `/api/g/{id}/merge` `dismiss` `hide` `undo` | Review actions |
 | `POST` | `/api/g/{id}/match` | Selfie search (multipart `file`) |
 | `GET` | `/zip/{id}?person=&ids=&kind=` | Streaming zip |
-| `GET` | `/api/g/{id}/export?person=&split=` | Static site bundle |
+| `GET` | `/api/g/{id}/export?person=&split=&links=` | Static site bundle. `links=1` (Drive galleries only) links to the files on Drive instead of copying photos |
 | `GET` | `/api/system` `/api/metrics` | CPU, memory, request latency |

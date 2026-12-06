@@ -69,6 +69,11 @@ def drive_download(files: list[dict], dest: Path, api_key: str, tel, workers: in
                 tel.emit("progress", f"downloaded {i}/{len(files)}", done=i, total=len(files),
                          bytes=done[1], bytes_total=total_bytes, mbps=round(done[1] / max(el, .01) / 1e6, 1))
 
+def drive_ids(folder_id: str) -> dict:
+    """{relative path: Drive file id} for a public folder. Lets a gallery link back to the originals."""
+    import gdown
+    return {f.path: f.id for f in gdown.download_folder(id=folder_id, skip_download=True, quiet=True) or []}
+
 def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None, workers: int = 6):
     """No API key needed (gdown >= 6 lists the whole folder). List first, then download in parallel with telemetry."""
     import gdown

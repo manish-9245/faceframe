@@ -161,7 +161,8 @@ def gallery(jid: str):
 def index_of(d: Path): return json.loads((d / "site" / "index.json").read_text())
 
 @app.get("/api/g/{jid}")
-def g_index(jid: str): return index_of(gallery(jid))
+def g_index(jid: str):
+    d = gallery(jid); return {**index_of(d), "kind": read_job(d).get("kind")}
 
 @app.get("/media/{jid}/{path:path}")
 def g_file(jid: str, path: str):
@@ -333,11 +334,34 @@ def pick():
 
 # ---- static export ----
 _SAFE = re.compile(r"[^\w.-]+")
+
+def drive_linked(d: Path, idx: dict) -> dict:
+    """Point every media item at Google Drive instead of local copies. Only works for Drive sources (public folders)."""
+    job = read_job(d)
+    if job.get("kind") != "drive": raise HTTPException(400, "Drive links are only available for galleries built from a Google Drive folder")
+    f = d / "drive_ids.json"
+    if not f.exists():   # galleries built before ids were recorded: list the folder again and match by path
+        try: f.write_text(json.dumps(sources.drive_ids(sources.classify(job["source"])[1])))
+        except Exception as e: raise HTTPException(502, f"Could not read the Drive folder to link files: {e}")
+    ids = json.loads(f.read_text()); media, missing = [], 0
+    for m in idx["media"]:
+        i = ids.get(m["rel"])
+        if not i: missing += 1; continue   # unlinkable item: leave it out rather than ship a broken tile
+        t = "https://drive.google.com/thumbnail?id=" + i
+        media.append(dict(m, drive=i, thumb=t + "&sz=w480", view=(t + "&sz=w1600") if m["type"] == "image" else None))
+    if not media: raise HTTPException(409, "No files could be matched to Drive ids")
+    counts = defaultdict(int)
+    for m in media:
+        for pid in m["people"]: counts[pid] += 1
+    people = [dict(p, count=counts[p["id"]]) for p in idx["people"] if counts[p["id"]] or p["id"] == -1]
+    return dict(idx, media=media, people=people, linked=True, unlinked=missing)
 @app.get("/api/g/{jid}/export")
-def export(jid: str, person: str = "", split: bool = False):
+def export(jid: str, person: str = "", split: bool = False, links: bool = False):
     """Static bundle (no server needed; selfie search unavailable). ?person=ID gives a site with only that person's media;
-    ?split=1 gives one standalone site per person, each in its own folder of one zip."""
+    ?split=1 gives one standalone site per person, each in its own folder of one zip.
+    ?links=1 (Drive sources only): no photo copies; the site renders thumbnails and plays/downloads straight from Google Drive."""
     d = gallery(jid); site = d / "site"; idx = json.loads((site / "index.json").read_text())
+    if links: idx = drive_linked(d, idx)
     byid = {p["id"]: p for p in idx["people"]}
     if person and (not person.lstrip("-").isdigit() or int(person) not in byid): raise HTTPException(404, "No such person")
     targets = [int(person)] if person else ([p["id"] for p in idx["people"] if p["id"] != -1] if split else [None])
@@ -354,7 +378,8 @@ def export(jid: str, person: str = "", split: bool = False):
                 data, ms = sub(pid)
                 z.writestr(pre + "index.html", html); z.writestr(pre + "config.js", "window.FG_STATIC=true;\n")
                 for f in [WEB / "app.css", WEB / "app.js", WEB / "mascot.js"]: z.write(f, pre + f.name); yield sink.take()
-                if ms is None: files = [f.relative_to(site).as_posix() for f in site.rglob("*") if f.is_file() and f.name != "index.json"]
+                if links: files = sorted({x for p in idx["people"] if pid in (None, p["id"]) for x in (p["avatar"], *p.get("samples", []))})
+                elif ms is None: files = [f.relative_to(site).as_posix() for f in site.rglob("*") if f.is_file() and f.name != "index.json"]
                 else: files = sorted({x for m in ms for x in (m["thumb"], m.get("view")) if x} | {byid[pid]["avatar"], *byid[pid].get("samples", [])})
                 z.writestr(pre + "index.json", json.dumps(data))
                 for rel in files:

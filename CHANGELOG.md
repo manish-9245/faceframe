@@ -4,6 +4,8 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
+- **Link to Drive export** for Google Drive galleries: the exported site links to and renders files from Drive instead of copying photos (`?links=1`).
+
 ## 0.1.0
 
 First public release.

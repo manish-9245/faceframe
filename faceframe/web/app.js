@@ -186,8 +186,9 @@ async function gallery(id) {
   const fetchD = () => api(STATIC ? "index.json" : `/api/g/${id}`);
   try { setD(await fetchD()); } catch (e) { app.innerHTML = `<div class="wrap"><div class="empty">${Pip.html("sad", 72)}<div style="margin-top:6px">${esc(e.message)}. <a class="mut" href="/" data-l>Back to galleries</a></div></div></div>`; return; }
   document.title = `${D.title} | faceframe`;
-  const U = p => STATIC ? p : `/media/${id}/${p}`, ORIG = m => `/o/${id}/${m.id}`, DL = m => STATIC ? U(m.view || m.thumb) : `/dl/${id}/${m.id}`, layer = $("#layer");
-  const S = { person: null, kind: "all", matches: null, sel: false, picked: new Set(), list: [] };
+  const U = p => /^https?:/.test(p) ? p : STATIC ? p : `/media/${id}/${p}`, ORIG = m => `/o/${id}/${m.id}`, DL = m => m.drive ? `https://drive.google.com/uc?export=download&id=${m.drive}` : STATIC ? U(m.view || m.thumb) : `/dl/${id}/${m.id}`, layer = $("#layer");
+  const exp = q => `/api/g/${id}/export${q}${S.links ? (q ? "&" : "?") + "links=1" : ""}`;
+  const S = { links: false, person: null, kind: "all", matches: null, sel: false, picked: new Set(), list: [] };
   const list = () => { let l = D.media; if (S.matches) l = S.matches.map(i => D.media[i]); if (S.person != null) l = l.filter(m => m.people.includes(S.person));
     if (S.kind !== "all") l = l.filter(m => m.type === S.kind); return l; };
   $("#topx").innerHTML = STATIC ? "" : `<a class="btn sm ghost" href="/" data-l>${icon("arrow-left")} Galleries</a>`;
@@ -195,7 +196,7 @@ async function gallery(id) {
     <span id="dupw"></span>
     ${STATIC ? "" : `<button class="btn" id="cam">${icon("camera")} Find me</button><label class="btn" for="up">${icon("upload-simple")} Upload selfie</label><input id="up" type="file" accept="image/*" class="sr">`}
     <button class="btn" id="seltog">${icon("check-square")} Select</button>
-    ${STATIC ? "" : `<button class="btn" id="zipall">${icon("file-zip")} Download all</button><a class="btn" href="/api/g/${id}/export" download>${icon("export")} Export site</a><a class="btn" href="/api/g/${id}/export?split=1" download title="One standalone site per person, in one zip">${icon("users-three")} Export per person</a>`}</div>
+    ${STATIC ? "" : `<button class="btn" id="zipall">${icon("file-zip")} Download all</button>${D.kind === "drive" ? `<span class="seg" id="xmode" title="Drive galleries can export a site that links to the files on Drive instead of copying photos"><button type="button" class="on" data-l="0">Copy photos</button><button type="button" data-l="1">Link to Drive</button></span>` : ""}<a class="btn" id="xsite" href="${exp("")}" download>${icon("export")} Export site</a><a class="btn" id="xsplit" href="${exp("?split=1")}" download title="One standalone site per person, in one zip">${icon("users-three")} Export per person</a>`}</div>
     <div class="people rise" style="--i:1" id="ppl"></div><div class="bar2" id="bar2"></div><div id="ban"></div><div class="just" id="grid"></div></div>`; };
   shell();
   const drawPeople = () => { $("#ppl").innerHTML = `<div class="pp all ${S.person == null ? "on" : ""}" data-p=""><div class="allb">${icon("squares-four")}</div><div class="nm">Everyone</div><div class="ct mono">${fmt.n(D.media.length)}</div></div>` +
@@ -205,7 +206,7 @@ async function gallery(id) {
     $("#bar2").innerHTML = `<div class="seg" id="kseg">${["all", "image", "video"].map(k => `<button data-k="${k}" class="${S.kind === k ? "on" : ""}">${{ all: "All", image: "Photos", video: "Videos" }[k]}</button>`).join("")}</div>
       ${p ? `<span class="chip on" id="ren" title="Rename">${esc(p.name)} ${STATIC || !real ? "" : icon("pencil-simple")}</span>` : ""}<span class="hint mono">${fmt.n(l.length)} shown</span><span class="spacer"></span>
       ${real && !STATIC ? `<button class="btn sm" id="ren2">${icon("pencil-simple")} Rename</button><button class="btn sm" id="mrg">${icon("git-merge")} Merge into...</button><button class="btn sm" id="hid">${icon("eye-slash")} Not a person</button>` : ""}
-      ${real && !STATIC ? `<a class="btn sm" href="/api/g/${id}/export?person=${p.id}" download>${icon("export")} Export ${esc(p.name)}'s site</a>` : ""}
+      ${real && !STATIC ? `<a class="btn sm" href="${exp("?person=" + p.id)}" download>${icon("export")} Export ${esc(p.name)}'s site</a>` : ""}
       ${p && !STATIC ? `<a class="btn sm" href="/zip/${id}?person=${p.id}">${icon("file-zip")} Download ${esc(p.name)}</a>` : ""}`;
     $("#ban").innerHTML = S.matches ? `<div class="banner">${icon("scan", 1)}<b>${fmt.n(S.matches.length)} matches</b><span class="mut">${S.guess != null ? `Looks like ${esc(byId[S.guess]?.name || "someone")}.` : ""}</span><span class="spacer"></span>
       ${!STATIC && S.matches.length ? `<a class="btn sm" href="/zip/${id}?ids=${S.matches.join(",")}">${icon("file-zip")} Download matches</a>` : ""}<button class="btn sm" id="clr">Clear</button></div>` : ""; };
@@ -253,6 +254,9 @@ async function gallery(id) {
       all(); };
     inp.onkeydown = e => { if (e.key === "Enter") end(true); else if (e.key === "Escape") end(false); }; inp.onblur = () => end(true); inp.onclick = e => e.stopPropagation(); };
   if (!STATIC) $("#gt").onclick = () => renameJob($("#gt"), id, D.title, nm => { D.title = nm; $("#gt").textContent = nm; document.title = `${nm} | faceframe`; });
+  if ($("#xmode")) $("#xmode").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.links = b.dataset.l === "1";
+    [...$("#xmode").children].forEach(x => x.classList.toggle("on", x === b)); $("#xsite").href = exp(""); $("#xsplit").href = exp("?split=1"); drawBar();
+    if (S.links) toast("Exports will link to the files on Drive and stay tiny. The Drive folder must stay shared."); };
   /* events */
   $("#ppl").onclick = e => { const c = e.target.closest(".pp"); if (!c) return; S.person = c.dataset.p === "" ? null : +c.dataset.p; S.matches = null; all(); };
   $("#ppl").ondblclick = e => { const c = e.target.closest(".pp[data-p]:not(.all)"); if (!c) return; S.person = +c.dataset.p; S.matches = null; all(); rename(byId[S.person]); };
@@ -271,7 +275,7 @@ async function gallery(id) {
   /* lightbox: grows out of the clicked thumbnail (FLIP), slides between photos */
   let cur = 0; const lb = $("#lb"); const ease = "cubic-bezier(.16,1,.3,1)";
   const showLb = (dir = 0, from = null) => { const m = S.list[cur]; if (!m) return; const ppl = m.people.filter(p => p !== -1).map(p => byId[p]).filter(Boolean);
-    const media = m.type === "video" ? (STATIC ? `<img src="${U(m.thumb)}" alt="">` : `<video src="${ORIG(m)}" controls autoplay playsinline poster="${U(m.thumb)}"></video>`) : `<img src="${U(m.view || m.thumb)}" alt="">`;
+    const media = m.drive && m.type === "video" ? `<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>` : m.type === "video" ? (STATIC ? `<img src="${U(m.thumb)}" alt="">` : `<video src="${ORIG(m)}" controls autoplay playsinline poster="${U(m.thumb)}"></video>`) : `<img src="${U(m.view || m.thumb)}" alt="">`;
     lb.innerHTML = `<div class="hd"><b class="mono">${cur + 1} / ${S.list.length}</b><span class="spacer"></span><div class="ppl">${ppl.slice(0, 6).map(p => `<img src="${U(p.avatar)}" title="${esc(p.name)}" data-p="${p.id}" alt="${esc(p.name)}">`).join("")}</div>
       <a class="btn sm primary" href="${DL(m)}" download>${icon("download-simple")} Download</a><button class="btn sm icon" id="lx" aria-label="Close">${icon("x")}</button></div>
       <div class="st">${media}<button class="nav l" id="lp" aria-label="Previous">${icon("caret-left")}</button><button class="nav r" id="ln" aria-label="Next">${icon("caret-right")}</button></div><div class="ft mono" style="justify-content:center;font-size:12px;opacity:.7">${esc(m.name)}</div>`;

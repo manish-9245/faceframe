@@ -90,7 +90,7 @@ faceframe [--host 127.0.0.1] [--port 8000] [--no-open]
 ## Limitations
 
 - The static export has no selfie search, and videos show a poster frame (the originals are not bundled).
-- A static export contains resized copies of every photo, so it can be large. Use per-person export to keep sites small.
+- A static export contains resized copies of every photo, so it can be large. Use per-person export to keep sites small, or, for Google Drive galleries, **Link to Drive** mode, which links to and renders the files from Drive instead of copying them (the folder must stay shared).
 - Faces that are tiny, blurred, or turned away may land in **Unsorted**. They can still be found by browsing.
 - Face recognition is not perfect. Review the duplicates panel after a big run.
 
