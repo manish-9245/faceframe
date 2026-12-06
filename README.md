@@ -71,23 +71,27 @@ Everything runs on one machine. A small FastAPI server starts one pipeline subpr
 
 ```mermaid
 flowchart LR
-  subgraph Input
-    D[Google Drive folder link]
-    L[Local folder]
-  end
-  subgraph Pipeline["Pipeline (one subprocess per job)"]
-    F[Fetch<br/>gdown, no API key] --> S[Scan media]
-    S --> E[Extract<br/>worker pool: SCRFD detect +<br/>ArcFace 512-d embeddings<br/>ONNX Runtime: CUDA / CoreML / CPU]
-    E --> C[Cluster<br/>quality gate, HDBSCAN,<br/>top-k linkage, same-frame veto,<br/>attach + review suggestions]
-    C --> G[Finalize<br/>index.json, thumbs, avatars]
-  end
+  D["Google Drive folder link"]
+  L["Local folder"]
+  F["Fetch: gdown, no API key"]
+  S["Scan media"]
+  E["Extract: SCRFD detect and ArcFace 512-d embeddings, worker pool, ONNX Runtime on CUDA, CoreML or CPU"]
+  C["Cluster: quality gate, HDBSCAN, top-k linkage, same-frame veto, attach and review suggestions"]
+  G["Finalize: index.json, thumbnails, avatars"]
+  ST[("Job folder")]
+  API["FastAPI server, 127.0.0.1 only"]
+  UI["Web app: browse, rename, merge, selfie search, zip"]
+  X["Static export: per person or all, copy photos or link to Drive"]
   D --> F
   L --> S
-  G --> ST[(Job folder<br/>jobs/id/)]
-  Pipeline -. JSONL events .-> ST
-  ST --> API[FastAPI server<br/>127.0.0.1 only]
-  API -- SSE telemetry --> UI[Web app<br/>browse, rename, merge,<br/>selfie search, zip]
-  API --> X[Static export<br/>per person or all<br/>copy photos or link to Drive]
+  F --> S
+  S --> E
+  E --> C
+  C --> G
+  G --> ST
+  ST --> API
+  API -->|"SSE telemetry"| UI
+  API --> X
 ```
 
 | Layer | Choice | Why |
