@@ -4,12 +4,10 @@ All notable changes. Format based on [Keep a Changelog](https://keepachangelog.c
 
 ## Unreleased
 
-## 0.2.3
-
+## 0.2.3 - 2026-12-06
 - **Exported sites open by double-click.** They failed with "Failed to fetch" when opened from disk (`file://`), because browsers block loading `index.json` there. The data now ships inside `config.js`, so no web server is needed to look at an export. Re-export galleries made with older versions.
 
-## 0.2.2
-
+## 0.2.2 - 2026-12-06
 Bug-fix release.
 
 - **First run no longer races.** The face model is downloaded once, before the workers start, with a progress bar and a Cloudflare mirror for networks that can't reach GitHub's download host. Before, four workers could download and unzip it at the same time and fail. The app no longer starts the 300 MB download silently at launch.
@@ -23,13 +21,11 @@ Bug-fix release.
 - Event numbers continue after a re-run, a path pasted with escaped spaces works, and the Drive listing skips unsupported file types.
 - Fixed leftover wording that still described folders first.
 
-## 0.2.1
-
+## 0.2.1 - 2026-12-06
 - **Skip videos** option (Options on the first screen, or `skip_videos` in `POST /api/jobs`): photos only, much faster for Drive folders with large videos.
 - Drive downloads now resume. A dropped 800 MB video continues instead of restarting.
 
-## 0.2.0
-
+## 0.2.0 - 2026-12-06
 - **Mac app.** A `.dmg` for Apple Silicon with its own icon and a native window. No Python or ffmpeg needed.
 - ffmpeg is now bundled (`imageio-ffmpeg`), so videos work without installing it.
 - The app picks the next free port if 8000 is taken.
@@ -37,8 +33,7 @@ Bug-fix release.
 
 - **Link to Drive export** for Google Drive galleries: the exported site links to and renders files from Drive instead of copying photos (`?links=1`).
 
-## 0.1.0
-
+## 0.1.0 - 2026-12-06
 First public release.
 
 - Folder or public Google Drive source, with native folder picker on macOS

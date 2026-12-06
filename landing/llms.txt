@@ -24,3 +24,5 @@ Creator: Manish (https://github.com/manish-9245). Source: https://github.com/man
 
 ## Optional
 - [Full documentation in one file](https://faceframe.buildwithmanish.com/llms-full.txt)
+
+Releases and changelog: https://faceframe.buildwithmanish.com/releases/ (Atom feed: /releases.atom)

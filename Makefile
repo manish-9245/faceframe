@@ -26,7 +26,7 @@ docker:  ## build and run in Docker (CPU)
 	docker compose up --build
 
 landing-build: llms-full  ## copy shared UI assets and the installer into landing/
-	mkdir -p landing/_shared && cp faceframe/web/app.css faceframe/web/mascot.js landing/_shared/ && cp scripts/install.sh landing/install.sh
+	mkdir -p landing/_shared && cp faceframe/web/app.css faceframe/web/mascot.js landing/_shared/ && cp scripts/install.sh landing/install.sh && $(PY) scripts/build_releases.py
 
 deploy-landing: landing-build  ## needs CLOUDFLARE_API_TOKEN
 	npx wrangler pages deploy landing --project-name faceframe --branch main

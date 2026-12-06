@@ -52,3 +52,7 @@ section h2{margin-top:8px}
 .how li{counter-increment:s;border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
 .how li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600}
 .how b{font-size:15px} .how span{color:var(--mut);font-size:14px;line-height:1.55} .how a{text-decoration:underline;text-underline-offset:3px}
+.rels{max-width:760px;padding-top:56px} .rels .cta{margin:20px 0 36px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rel{border-top:1px solid var(--line);padding:26px 0} .rel h2{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.rel time{color:var(--mut);font-size:14px;font-weight:400} .rel ul{margin:8px 0;padding-left:20px;color:var(--mut);line-height:1.6} .rel li{margin:4px 0}
+.rel code{font-family:"Geist Mono",monospace;font-size:.9em} .rel .hint a{text-decoration:underline;text-underline-offset:3px}
