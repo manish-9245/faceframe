@@ -1,6 +1,6 @@
 """Resolve a user-supplied source (local path or public Google Drive link) to a local media directory."""
 import re, time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import httpx
 
@@ -63,7 +63,7 @@ def drive_download(files: list[dict], dest: Path, api_key: str, tel, workers: in
         tel.error(f"download failed: {f['rel']}", file=f["rel"]); return 0, False
 
     with ThreadPoolExecutor(workers) as ex:
-        for i, (size, cached) in enumerate(ex.map(one, files), 1):
+        for i, (size, cached) in enumerate((fu.result() for fu in as_completed([ex.submit(one, f) for f in files])), 1):
             done[0] = i; done[1] += size
             if i % 10 == 0 or i == len(files):
                 el = time.time() - t0
@@ -97,8 +97,8 @@ def drive_fetch_gdown(folder_id: str, dest: Path, tel, limit: int | None = None,
                 tel.warn(f"download retry {attempt + 1} for {f.path}: {e}", file=f.path); time.sleep(3 * (attempt + 1))
         tel.error(f"download failed: {f.path}", file=f.path); return 0
 
-    with ThreadPoolExecutor(workers) as ex:
-        for i, size in enumerate(ex.map(one, media), 1):
+    with ThreadPoolExecutor(workers) as ex:   # as_completed: one huge video must not hold the counter back
+        for i, size in enumerate((fu.result() for fu in as_completed([ex.submit(one, f) for f in media])), 1):
             nbytes[0] += size
             if i % 5 == 0 or i == len(media):
                 el = max(time.time() - t0, .01)
