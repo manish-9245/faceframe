@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=TB; bgcolor="white"; nodesep=0.4; ranksep=0.4; pad=0.3;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6fb", color="#9aa5c0", fontname="Helvetica", fontsize=12, margin="0.18,0.1"];
+  edge [color="#6b7790", fontname="Helvetica", fontsize=10, arrowsize=0.7];
+  D [label="Google Drive\nfolder link", fillcolor="#e6f0ff", color="#4285f4"];
+  L [label="Local folder\n(optional)"];
+  subgraph cluster_p { label="Pipeline: one subprocess per job"; fontname="Helvetica"; fontsize=12; style="rounded,dashed"; color="#9aa5c0";
+    F [label="Fetch\ngdown, no API key"];
+    S [label="Scan media"];
+    E [label="Extract\nSCRFD detect + ArcFace 512-d\nworker pool, ONNX Runtime\nCUDA / CoreML / CPU"];
+    C [label="Cluster\nquality gate, HDBSCAN,\ntop-k linkage, same-frame veto,\nattach + review suggestions"];
+    G [label="Finalize\nindex.json, thumbnails, avatars"];
+  }
+  ST [label="Job folder\n~/.faceframe/jobs/<id>", shape=cylinder, fillcolor="#fff7e0", color="#d9a400"];
+  API [label="FastAPI server\n127.0.0.1 only"];
+  UI [label="Web app\nbrowse, rename, merge,\nselfie search, zip", fillcolor="#e8f7ee", color="#34a853"];
+  X [label="Static export\nper person or all\ncopy photos or link to Drive", fillcolor="#e8f7ee", color="#34a853"];
+  {rank=same; D; L}
+  {rank=same; UI; X}
+  D -> F; L -> S; F -> S; S -> E; E -> C; C -> G; G -> ST; ST -> API;
+  API -> UI [label="SSE telemetry"]; API -> X;
+}

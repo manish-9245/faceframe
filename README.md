@@ -69,30 +69,9 @@ Open <http://localhost:8000>, click **Browse** (or paste a path or Drive link), 
 
 Everything runs on one machine. A small FastAPI server starts one pipeline subprocess per job, and a vanilla-JS single-page app reads the results.
 
-```mermaid
-flowchart LR
-  D["Google Drive folder link"]
-  L["Local folder"]
-  F["Fetch: gdown, no API key"]
-  S["Scan media"]
-  E["Extract: SCRFD detect and ArcFace 512-d embeddings, worker pool, ONNX Runtime on CUDA, CoreML or CPU"]
-  C["Cluster: quality gate, HDBSCAN, top-k linkage, same-frame veto, attach and review suggestions"]
-  G["Finalize: index.json, thumbnails, avatars"]
-  ST[("Job folder")]
-  API["FastAPI server, 127.0.0.1 only"]
-  UI["Web app: browse, rename, merge, selfie search, zip"]
-  X["Static export: per person or all, copy photos or link to Drive"]
-  D --> F
-  L --> S
-  F --> S
-  S --> E
-  E --> C
-  C --> G
-  G --> ST
-  ST --> API
-  API -->|"SSE telemetry"| UI
-  API --> X
-```
+<p align="center"><img src="docs/media/architecture.png" alt="faceframe architecture: Drive link or local folder, fetch, scan, extract, cluster, finalize, job folder, FastAPI server, web app and static export" width="460"></p>
+
+<sub>Source: <a href="docs/media/architecture.dot"><code>docs/media/architecture.dot</code></a> (regenerate with <code>dot -Tpng -Gdpi=130 docs/media/architecture.dot -o docs/media/architecture.png</code>).</sub>
 
 | Layer | Choice | Why |
 | --- | --- | --- |
