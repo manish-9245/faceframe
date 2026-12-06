@@ -16,7 +16,9 @@ Runs entirely on your machine. No account, no upload, no API key.
 
 </div>
 
-[![faceframe demo](landing/demo-poster.jpg)](https://faceframe.buildwithmanish.com/#demo)
+[![faceframe demo: paste a Drive link, get a gallery sorted by face](docs/media/demo.gif)](https://faceframe.buildwithmanish.com/#demo)
+
+<p align="center"><a href="https://faceframe.buildwithmanish.com/demo.mp4"><b>Watch the 42-second demo with voiceover and sound</b></a></p>
 
 **faceframe** is a free, MIT-licensed tool that groups the photos and videos in a folder or a public Google Drive link by the people in them. It uses InsightFace (SCRFD + ArcFace) face recognition on your own machine, so nothing is uploaded, and it produces a gallery you can browse, download by person, and export as a static website. It is built for event photos: weddings, festivals, reunions, trips.
 
